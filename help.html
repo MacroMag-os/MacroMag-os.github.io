@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroMag OS – Help &amp; Boot Guide</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --code-bg: #f3f4f6;
+      --accent: #16a34a;
+      --nav-bg: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    nav a {
+      color: #d1d5db;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 0.95rem;
+    }
+    nav a:hover, nav a.active {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    main {
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 20px 48px;
+    }
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      margin-top: 32px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    p { margin: 10px 0; color: var(--text); }
+    ul { padding-left: 22px; margin: 10px 0; }
+    li { margin-bottom: 8px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
+    footer {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a class="brand" href="index.html">MacroMag OS</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="docs.html">Docs</a>
+      <a href="help.html" class="active">Help</a>
+      <a href="https://github.com/MacroMag-os/MacroMag-os">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Building &amp; Running</h1>
+
+  <h3>Build from Source (<code>x86_64</code>)</h3>
+  <pre><code>git clone https://github.com/MacroMag-os/MacroMag-os &amp;&amp; cd MacroMag-os
+chmod +x buildiso.sh &amp;&amp; ./buildiso.sh</code></pre>
+
+  <h3>ARM64 (<code>aarch64</code>)</h3>
+  <ul>
+    <li>Boot <code>MacroMag-x86_64.iso</code> (UEFI/BIOS) to test queries or run <code>sys.install("/dev/sda")</code>.</li>
+    <li>For ARM64, extract <code>boot/vmlinuz</code> and <code>boot/initramfs.img</code> from <code>MacroMag-aarch64.iso</code> and boot via QEMU (<code>-M virt</code>, <code>-cpu cortex-a57</code>) with 2 GB of memory.</li>
+  </ul>
+
+  <h2>Running MacroMag OS on Android (Termux)</h2>
+  <p>You can boot the <code>aarch64</code> build of MacroMag OS directly on Android without root access using QEMU inside Termux.</p>
+
+  <h3>1. Install Dependencies</h3>
+  <p>Open Termux and install the headless ARM64 QEMU emulator along with <code>p7zip</code> and <code>wget</code>:</p>
+  <pre><code>pkg update -y &amp;&amp; pkg install -y qemu-system-aarch64-headless p7zip wget
+mkdir -p ~/macromag &amp;&amp; cd ~/macromag</code></pre>
+
+  <h3>2. Download ISO and Extract Boot Files</h3>
+  <p>Fetch the <code>v0.2.0-arm64</code> ISO image and extract the Linux kernel (<code>boot/vmlinuz</code>) and initial RAM filesystem (<code>boot/initramfs.img</code>):</p>
+  <pre><code>wget -O MacroMag-aarch64.iso https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso
+7z x MacroMag-aarch64.iso boot/vmlinuz boot/initramfs.img -y</code></pre>
+
+  <h3>3. Boot in QEMU</h3>
+  <p>Start the virtual machine with serial console output (<code>ttyAMA0</code>) and user-mode networking enabled (required for <code>mur sync</code>):</p>
+  <pre><code>qemu-system-aarch64 \
+  -M virt \
+  -cpu cortex-a57 \
+  -m 2G \
+  -nographic \
+  -netdev user,id=net0 \
+  -device virtio-net-pci,netdev=net0 \
+  -kernel boot/vmlinuz \
+  -initrd boot/initramfs.img \
+  -append "console=ttyAMA0 rdinit=/init"</code></pre>
+
+  <h3>Useful Controls &amp; Optional Disk</h3>
+  <ul>
+    <li><strong>Exit QEMU:</strong> Press <code>Ctrl+A</code>, release both keys, then press <code>X</code>.</li>
+    <li><strong>Test Disk Installation (<code>sys.install</code>):</strong> Create a virtual disk image (<code>qemu-img create -f qcow2 disk.qcow2 2G</code>) and append <code>-drive file=disk.qcow2,if=virtio,format=qcow2</code> to the QEMU command.</li>
+    <li><strong>Sync Packages:</strong> Write in terminal <code>mur sync</code>.</li>
+  </ul>
+</main>
+
+<footer>
+  &copy; 2026 MacroMag OS &middot; Licensed under GNU GPL v3.0
+</footer>
+
+</body>
+</html>
