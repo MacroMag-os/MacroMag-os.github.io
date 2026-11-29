@@ -90,7 +90,7 @@
   }
   loadDatabase();
 
-  // Skrót Ctrl+K przenosi kursor bezpośrednio do paska wyszukiwania
+  
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -98,7 +98,7 @@
     }
   });
 
-  // Filtrowanie na żywo podczas pisania
+  
   function filterLive() {
     const query = document.getElementById("mm-search-input").value;
     const container = document.getElementById("search-results");
@@ -126,7 +126,7 @@
     }
   }
 
-  // Dodawanie wpisów przez prompt() + GitHub API (dla Admina)
+  
   async function addEntryViaAPI() {
     const token = prompt("Enter your GitHub Personal Access Token (PAT):");
     if (!token) return;
@@ -172,21 +172,23 @@
   <div class="hero-text">
     <h1>MacroMag OS</h1>
     <div class="btn-row">
-      <a class="btn" style="background-color: #16a34a; color: #ffffff;" href="https://github.com/MacroMag-os/MacroMag-32/releases/latest/">Download (x86/arm64)</a>
+      <a class="btn" style="background-color: #16a34a; color: #ffffff;" href="https://macromag-os.github.io/iso.html">Download System (x86/arm64)</a>
       <a class="btn btn-orange" href="https://github.com/MacroMag-os/MacroMag-32" target="_blank" rel="noopener">Github</a>
-      <a class="btn btn-blue" href="https://linkedin.com/company/macromag" target="_blank" rel="noopener">information</a>
-      <a class="btn btn-purple" href="https://opencollective.com/macromag" target="_blank" rel="noopener">Open Collective</a>
+     
     </div>
-    <p class="small-note">Created by Adrian Morawski in 2025, linux Distribution.</p>
+    <p class="small-note">New Version released out, try it.</p>
   </div>
 </section>
 
 <section class="lead">
-  <p>MacroMag OS &ndash; a clean, deterministic operating system built in Rust and C on top of the Linux Kernel (x86_64 &amp; arm64).e.</p>
+  <p>MacroMag OS &ndash; a powerful light linux Distribution with Virtual Object Shell and our User Repository, download right now!.</p>
 </section>
 
 <section class="about-box">
-  <p>MacroMag OS is an open-source operating system licensed under GNU GPL v3.0, focused on digital sovereignty, zero-telemetry execution, and reducing electronic waste (e-waste). Our three-person core maintainer team (Adrian Morawski, Alan Morawski, and Maldyrek) is building a streamlined Linux-based architecture powered by the Virtualized Object Shell (VOS) and a fast Rust/C userland runtime. Joining Open Source Collective allows us to transparently manage community grants and fund open R&amp;Dm.</p>
+  <p> Free and Open Source
+It is completely free of cost and almost all of its components are Open Source. 
+   Home rule
+It's your computer, your rules. This is a key principle at MacroMag. We don't collect data, we don't work against you. You're the boss. Your operating system is designed to do what you want without getting in your way. m.</p>
 </section>
 
 <section class="team">
@@ -201,9 +203,9 @@
 <section class="big-links">
   <ul>
     <li><a href="https://github.com/MacroMag-os/MacroMag-os" target="_blank" rel="noopener">Github</a></li>
-    <li><a href="https://linkedin.com/company/macromag" target="_blank" rel="noopener">information</a></li>
+    <li><a href="https://linkedin.com/company/macromag" target="_blank" rel="noopener">Information</a></li>
     <li><a href="https://opencollective.com/macromag" target="_blank" rel="noopener">Open Collective</a></li>
-    <li><a href="https://macromag-os.readthedocs.io" target="_blank" rel="noopener">readthedocs</a></li>
+    <li><a href="https://x.com/macromagos" target="_blank" rel="noopener">X</a></li>
     <li><a href="docs.html">Docs</a></li>
     
   </ul>
@@ -213,7 +215,7 @@
 </main>
 <footer class="footer">
   <p>&copy; 2026 MacroMag OS &middot; Licensed under <a href="license.html">GNU GPL v3.0</a></p>
-  <p class="foot-links"><a href="https://github.com/MacroMag-os/MacroMag-os" target="_blank" rel="noopener">GitHub</a> <a href="https://linkedin.com/company/macromag" target="_blank" rel="noopener">infotmation</a> <a href="https://opencollective.com/macromag" target="_blank" rel="noopener">Open Collective</a> <a href="https://macromag.my.canva.site/cert" target="_blank" rel="noopener">CERT</a></p>
+  <p class="foot-links"><a href="https://github.com/MacroMag-os/MacroMag-os" target="_blank" rel="noopener">GitHub</a> <a href="https://linkedin.com/company/macromag" target="_blank" rel="noopener">Infotmation</a> <a href="https://opencollective.com/macromag" target="_blank" rel="noopener">Open Collective</a> <a href="https://macromag.my.canva.site/cert" target="_blank" rel="noopener">CERT</a></p>
 </footer>
 <script src="script.js"></script>
 
