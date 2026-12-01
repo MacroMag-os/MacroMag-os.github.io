@@ -26,5 +26,6 @@
 - [bigchange.html](https://macromag.org/bigchange.html): Technical article and documentation for MacroMag OS.
 - [howdownload.html](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
 - [MacroMag Foundation – Official Issuer Directory](https://macromag.org/info.html): Technical article and documentation for MacroMag OS.
+- [MacroMag OS Version 2.5v Released - MacroMag OS](https://macromag.org/news/version-2-5v.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS - Search & Admin Demo](https://macromag.org/search-demo.html): Technical article and documentation for MacroMag OS.
 - [vosdocument.html](https://macromag.org/vosdocument.html): Technical article and documentation for MacroMag OS.
