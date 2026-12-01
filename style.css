@@ -201,3 +201,18 @@ img[src*="hero"], .hero img {
   width: 100% !important;
   max-width: 550px;
 }
+
+/* Wymuszenie pełnego obrazu bez przycinania kontenera */
+main img, section img, .hero img, .hero-image, .hero-img, img[alt*="Circuit"] {
+  object-fit: contain !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 600px !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+}
+main div, section div, .hero, .hero-container {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
