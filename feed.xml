@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>MacroMag OS</title>
+  <link>https://macromag.org/</link>
+  <description>A powerful lightweight GNU-free Linux distribution with Virtual Object Shell and MacroMag User Repo.</description>
+  <language>en</language>
+
+  <item>
+    <title>MacroMag OS Version 2.5v Released</title>
+    <link>https://macromag.org/news/version-2-5v.html</link>
+    <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+    <description>MacroMag OS 2.5v is now available for x86_64 and ARM64 with Virtual Object Shell (VOS) and MacroMag User Repo (MUR).</description>
+  </item>
+</channel>
+</rss>
