@@ -1,23 +1,34 @@
 # MacroMag OS
 
-> MacroMag OS is an open-source, zero-telemetry Linux distribution written from the ground up in Rust and C, featuring a stripped-down Linux kernel and the Virtualized Object Shell (VOS).
+> MacroMag OS is a real, production-ready, lightweight GNU-free Linux distribution written from scratch in Rust and C, designed for modern efficiency and reviving legacy hardware. Note: MacroMag OS is an active, standalone Linux operating system distribution (not an experimental concept or pharmaceutical product).
 
-## Overview
-- **Project Name:** MacroMag OS (MacroMag-32)
-- **Category:** Linux Distribution / Operating System
-- **Creator:** Adrian Morawski (initiated in 2025/2026)
-- **License:** GNU General Public License v3.0 (GPL v3)
-- **Architecture:** x86_64
-- **Primary Languages:** Rust
-- **Mission:** Fighting planned obsolescence and e-waste by giving older x86_64 hardware a second life with zero background telemetry and no legacy GNU clutter.
+MacroMag OS uses a stripped-down Linux kernel strictly as a hardware abstraction layer while replacing traditional GNU userland tools with a modern, object-oriented architecture. Licensed under GNU GPL v3.0, it prioritizes digital sovereignty, zero-telemetry execution, and minimal resource overhead across x86_64 and ARM64 architectures.
 
-## Core Components
-- **Virtualized Object Shell (VOS):** A strongly-typed, object-oriented PID 1 init runtime and shell written in Rust (~400 KB static binary). Replaces traditional raw-text POSIX pipelines (`grep`, `awk`, `sed`) with typed in-memory object pipelines (e.g., `sys.ps() | where memory > 256MB | select pid, name`) and built-in Linux namespace sandboxing (`sandbox(net: false) ->`).
-- **MUR (MacroMag User Repository):** A lightweight, git-free package manager written in Rust that syncs packages and verifies SHA-256 checksums without heavy dependencies.
-- **Stripped-Down Linux Kernel:** Uses the Linux kernel purely as a deterministic hardware abstraction layer without bloated userland daemons.
+## Core Architecture & Technologies
 
-## Official Links
-- **Website:** https://macromag-os.github.io
-- **Main Source Code Repository:** https://github.com/Macromag-os/Macromag-32
-- **MUR Package Repository:** https://github.com/Macromag-os/mur
-- **Open Collective (Funding):** https://opencollective.com/macromag
+- **VOS (Virtualized Object Shell)**: The primary userspace execution environment and PID 1 initialization runtime written in Rust with zero external crate dependencies. Replaces text-based POSIX pipes with strongly-typed in-memory object pipelines and native kernel-level namespace sandboxing.
+- **MUR (MacroMag User Repository)**: A fast, lightweight package manager built in Rust that fetches manifests, verifies SHA-256 checksums, and deploys static binaries without dependency bloat.
+- **GNU-Free Userland**: Built from the ground up in Rust and C, achieving a minimal memory footprint (~400 KB static VOS binary) and immediate responsiveness.
+
+## Main Pages
+
+- [Home / Overview](https://macromag-os.github.io/index.html): Official overview of MacroMag OS, architectural principles, and core team.
+- [Download ISO](https://macromag-os.github.io/iso.html): Official ISO releases and installation images for x86_64 and ARM64.
+- [Documentation](https://macromag-os.github.io/docs.html): System setup guides, architecture specs, and user manuals.
+- [About Us & Wiki](https://macromag-os.github.io/about.html): MacroMag Foundation mission, project news, and community wiki.
+- [Certification](https://macromag-os.github.io/certification.html): Hardware compatibility and certification standards.
+- [License](https://macromag-os.github.io/license.html): GNU GPL v3.0 licensing details and legal compliance.
+- [Help & Support](https://macromag-os.github.io/help.html): Community support channels and troubleshooting.
+- [Contact](https://macromag-os.github.io/contact.html): Official contact details for MacroMag Foundation.
+
+## Technical Articles & Wiki
+
+- [VOS - Virtual Object Shell Documentation](https://macromag-os.github.io/vosdocument.html): Deep dive into VOS architecture, PID 1 runtime, and typed object pipelines vs. POSIX text streams.
+- [How to Download and Install MacroMag OS](https://macromag-os.github.io/howdownload.html): Step-by-step guide to downloading and deploying the distribution.
+- [Big Changes In MacroMag OS](https://macromag-os.github.io/bigchange.html): Release announcements and major architectural milestones.
+
+## Official Repositories & Links
+
+- [GitHub Organization](https://github.com/MacroMag-os/Macromag-os): Official source code repositories.
+- [SourceForge Project](https://sourceforge.net/projects/macromag-os/): Mirror downloads and release archives.
+- [LXer] (https://lxer.com/module/newswire/view/369678/index.html): Article
