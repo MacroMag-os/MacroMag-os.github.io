@@ -1,3 +1,25 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const navHTML = `
+    <div class="nav-container" style="display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#000;width:100%;box-sizing:border-box;">
+      <a href="index.html"><img src="logo.png" alt="MacroMag OS" height="40"></a>
+      <ul class="nav-menu" style="display:flex;flex-direction:row;align-items:center;list-style:none;gap:25px;margin:0;padding:0;">
+        <li style="list-style:none;"><a href="index.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Overview</a></li>
+        <li style="list-style:none;"><a href="about.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">About Us</a></li>
+        <li style="list-style:none;"><a href="howdownload.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Download</a></li>
+        <li style="list-style:none;"><a href="certification.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Certification</a></li>
+        <li style="list-style:none;"><a href="contact.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Contact</a></li>
+        <li style="list-style:none;"><a href="help.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Help</a></li>
+      </ul>
+    </div>
+  `;
+  const target = document.querySelector("header") || document.querySelector("nav");
+  if (target) {
+    target.outerHTML = "<header>" + navHTML + "</header>";
+  } else {
+    document.body.insertAdjacentHTML("afterbegin", "<header>" + navHTML + "</header>");
+  }
+});
+
 /* MacroMag Foundation - script.js */
 (function () {
   'use strict';
