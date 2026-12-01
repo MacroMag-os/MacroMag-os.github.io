@@ -61,17 +61,23 @@
 
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html" aria-label="MacroMag OS - home"><img src="logo.png" alt="MacroMag OS" style="height: 36px; width: auto; display: block;"></a>
-  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
-  <nav id="mainNav" aria-label="Main">
-    <ul><li><a href="license.html">License</a></li><li><a href="about.html">About Us</a></li><li><a href="iso.html">Download</a></li><li><a href="certification.html">Certification</a></li>
-<li><a href="contact.html">Contact</a></li><li><a href="docs.html">Docs</a></li><li><a href="help.html">Help</a></li>
-</ul><li><a href="main.html">Overview</a></li>
+<header class="navbar">
+  <a href="index.html" class="logo">
+    <img src="logo.png" alt="MacroMag OS" height="32">
+  </a>
 
+  <button class="hamburger-btn" id="menu-toggle" aria-label="Menu">&#9776;</button>
+
+  <nav class="nav-drawer" id="nav-drawer">
+    <a href="index.htm">Overview</a>
+    <a href="about.html">About Us</a>
+    <a href="iso.html">Download</a>
+    <a href="certification.html">Certification</a>
+    <a href="contact.html">Contact</a>
+    <a href="help.html">Help</a>
   </nav>
 </header>
-<!-- MacroMag OS Search & Admin Widget -->
+
 <div id="mm-search-bar" style="margin: 20px auto; max-width: 800px; font-family: monospace;">
   <div style="max-width: 580px; margin: 20px auto 12px; padding: 0 16px;">
   <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 8px 6px 18px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
