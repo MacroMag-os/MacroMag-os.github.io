@@ -1,44 +1,108 @@
 document.addEventListener("DOMContentLoaded", () => {
   const navHTML = `
-    <div class="nav-container" style="display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#000;width:100%;box-sizing:border-box;">
-      <a href="index.html"><img src="logo.png" alt="MacroMag OS" height="40"></a>
-      <ul class="nav-menu" style="display:flex;flex-direction:row;align-items:center;list-style:none;gap:25px;margin:0;padding:0;">
-        <li style="list-style:none;"><a href="index.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Overview</a></li>
-        <li style="list-style:none;"><a href="about.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">About Us</a></li>
-        <li style="list-style:none;"><a href="howdownload.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Download</a></li>
-        <li style="list-style:none;"><a href="certification.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Certification</a></li>
-        <li style="list-style:none;"><a href="contact.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Contact</a></li>
-        <li style="list-style:none;"><a href="help.html" style="color:#fff;font-weight:bold;text-decoration:underline;font-size:18px;">Help</a></li>
+    <style>
+      .mm-navbar {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 30px;
+        background: #000000;
+        width: 100%;
+        box-sizing: border-box;
+        z-index: 1000;
+      }
+      .mm-hamburger {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 6px;
+        color: #ffffff;
+        font-size: 24px;
+        line-height: 1;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .mm-hamburger:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .mm-nav-menu {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: #0a0a0a;
+        border-top: 1px solid #222222;
+        border-bottom: 1px solid #333333;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        z-index: 1001;
+      }
+      .mm-nav-menu.open {
+        display: flex;
+      }
+      .mm-nav-menu li {
+        list-style: none;
+        border-bottom: 1px solid #1a1a1a;
+      }
+      .mm-nav-menu a {
+        display: block;
+        color: #ffffff;
+        font-weight: bold;
+        text-decoration: none;
+        font-size: 18px;
+        padding: 14px 30px;
+      }
+      .mm-nav-menu a:hover {
+        background: #1f1f1f;
+        text-decoration: underline;
+      }
+    </style>
+    <div class="mm-navbar">
+      <a href="/index.html"><img src="/logo.png" alt="MacroMag OS" height="40"></a>
+      <button class="mm-hamburger" id="mm-menu-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
+      <ul class="mm-nav-menu" id="mm-nav-menu">
+        <li><a href="/index.html">Overview</a></li>
+        <li><a href="/about.html">About Us</a></li>
+        <li><a href="/howdownload.html">Download</a></li>
+        <li><a href="/certification.html">Certification</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+        <li><a href="/help.html">Help</a></li>
       </ul>
     </div>
   `;
+
   const target = document.querySelector("header") || document.querySelector("nav");
   if (target) {
     target.outerHTML = "<header>" + navHTML + "</header>";
   } else {
     document.body.insertAdjacentHTML("afterbegin", "<header>" + navHTML + "</header>");
   }
+
+  const toggleBtn = document.getElementById("mm-menu-toggle");
+  const navMenu = document.getElementById("mm-nav-menu");
+
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = navMenu.classList.toggle("open");
+      toggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!navMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
+        navMenu.classList.remove("open");
+        toggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 });
 
 /* MacroMag Foundation - script.js */
 (function () {
   'use strict';
-
-  /* ---------- mobile menu ---------- */
-  var btn = document.getElementById('menuBtn');
-  var nav = document.getElementById('mainNav');
-  if (btn && nav) {
-    btn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      btn.setAttribute('aria-expanded', String(open));
-    });
-    nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        nav.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
 
   /* ---------- application form (opens the visitor's mail app) ---------- */
   var applyForm = document.getElementById('applyForm');
