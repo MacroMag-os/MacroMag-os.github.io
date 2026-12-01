@@ -192,3 +192,12 @@ h1,h2,h3{font-family:'Oswald',Impact,sans-serif;line-height:1.15;margin:0 0 .5em
 .brand, .avatar-logo { border: none !important; border-radius: 0 !important; background: transparent !important; }
 .big-logo { background: #0b0b0e !important; padding: 18px !important; border-radius: 14px !important; display: inline-flex !important; }
 .big-logo img { height: 84px !important; }
+
+/* Naprawa ucinania głównego zrzutu ekranu */
+img[src*="hero"], .hero img {
+  object-fit: contain !important;
+  height: auto !important;
+  max-height: none !important;
+  width: 100% !important;
+  max-width: 550px;
+}
