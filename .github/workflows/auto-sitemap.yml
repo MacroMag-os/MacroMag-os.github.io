@@ -1,16 +1,19 @@
-name: Auto-Generate Sitemap and LLMs.txt
+name: Auto-Update SEO Files (sitemap.xml & llms.txt)
+
 on:
   push:
     branches:
       - main
+      - master
     paths:
       - '**.html'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build-seo-files:
+  update-seo:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -18,97 +21,128 @@ jobs:
 
       - name: Generate sitemap.xml and update llms.txt
         run: |
-          python3 -c '
-          import glob, datetime, re, os
+          python3 - << 'EOF'
+          import os
+          import re
+          from datetime import datetime, timezone
 
-          base_url = "https://macromag-os.github.io/"
-          today = datetime.date.today().isoformat()
-          files = sorted(glob.glob("**/*.html", recursive=True))
-          
+          base_url = "https://macromag.org/"
+          today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
           core_pages = {
-              "index.html", "main.html", "iso.html", "docs.html",
-              "about.html", "certification.html", "license.html",
-              "help.html", "contact.html"
+              "index.html": ("1.0", "weekly"),
+              "main.html": ("0.9", "weekly"),
+              "iso.html": ("0.9", "weekly"),
+              "docs.html": ("0.9", "weekly"),
+              "about.html": ("0.9", "daily"),
+              "certification.html": ("0.7", "monthly"),
+              "license.html": ("0.6", "yearly"),
+              "help.html": ("0.7", "monthly"),
+              "contact.html": ("0.6", "monthly"),
           }
 
-          # 1. Generowanie sitemap.xml
-          lines = [
-              "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
-              "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"
+          excluded_files = {"404.html", "google", "yandex"}
+          html_files = []
+
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if not d.startswith(".")]
+              for file in files:
+                  if file.endswith(".html"):
+                      if any(file.startswith(ex) for ex in excluded_files):
+                          continue
+                      rel_path = os.path.relpath(os.path.join(root, file), ".")
+                      rel_path = rel_path.replace("\\", "/")
+                      html_files.append(rel_path)
+
+          html_files.sort(key=lambda x: (0 if x == "index.html" else (1 if x in core_pages else 2), x))
+
+          sitemap_lines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           ]
+
           article_links = []
 
-          for f in files:
-              if "google" in f.lower():
-                  continue
-              norm_f = f.replace("\\", "/")
-              url = base_url if norm_f == "index.html" else base_url + norm_f
-              prio = "1.0" if norm_f == "index.html" else ("0.8" if norm_f == "about.html" else "0.85")
-              freq = "daily" if norm_f == "about.html" else "weekly"
-              lines.append(f"  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
+          for path in html_files:
+              if path == "index.html":
+                  loc = base_url
+                  prio, freq = core_pages["index.html"]
+              elif path in core_pages:
+                  loc = base_url + path
+                  prio, freq = core_pages[path]
+              else:
+                  loc = base_url + path
+                  prio, freq = ("0.85", "weekly")
+                  try:
+                      with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                          content = f.read()
+                      title_match = re.search(r"<title>(.*?)</title>", content, re.IGNORECASE | re.DOTALL)
+                      h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.IGNORECASE | re.DOTALL)
+                      raw_title = title_match.group(1) if title_match else (h1_match.group(1) if h1_match else path)
+                      clean_title = re.sub(r"<[^>]+>", "", raw_title).strip()
+                      clean_title = re.sub(r"\s+", " ", clean_title)
+                      if not clean_title:
+                          clean_title = path
+                  except Exception:
+                      clean_title = path
+                  article_links.append(f"- [{clean_title}]({loc}): Technical article and documentation for MacroMag OS.")
 
-              # Wykrywanie artykułów Wiki (plików spoza core_pages)
-              if norm_f not in core_pages:
-                  with open(f, "r", encoding="utf-8", errors="ignore") as hf:
-                      html = hf.read()
-                  title_match = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
-                  h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.IGNORECASE | re.DOTALL)
-                  raw_title = title_match.group(1) if title_match else (h1_match.group(1) if h1_match else norm_f)
-                  clean_title = re.sub(r"<[^>]+>", "", raw_title).strip()
-                  clean_title = re.sub(r"\s+", " ", clean_title)
-                  article_links.append(f"- [{clean_title}]({url}): Official MacroMag OS wiki article and technical documentation.")
+              sitemap_lines.extend([
+                  "  <url>",
+                  f"    <loc>{loc}</loc>",
+                  f"    <lastmod>{today}</lastmod>",
+                  f"    <changefreq>{freq}</changefreq>",
+                  f"    <priority>{prio}</priority>",
+                  "  </url>"
+              ])
 
-          lines.append("</urlset>")
-          with open("sitemap.xml", "w", encoding="utf-8") as out:
-              out.write("\n".join(lines))
+          sitemap_lines.append("</urlset>")
 
-          # 2. Aktualizacja llms.txt
+          with open("sitemap.xml", "w", encoding="utf-8") as f:
+              f.write("\n".join(sitemap_lines) + "\n")
+
           llms_header = """# MacroMag OS
 
-          > MacroMag OS is a real, production-ready, lightweight GNU-free Linux distribution written from scratch in Rust and C, designed for modern efficiency and reviving legacy hardware. Note: MacroMag OS is an active, standalone Linux operating system distribution (not an experimental concept or pharmaceutical product).
+          > MacroMag OS is a real, production-ready, lightweight GNU-free Linux distribution written from scratch in Rust and C. It is designed to revitalize older computer hardware, reduce electronic waste, and replace traditional text-based system shells with a modern object-oriented architecture. (Note: MacroMag OS is an independent operating system project and is completely unrelated to the pharmaceutical antibiotic Macromax).
 
-          MacroMag OS uses a stripped-down Linux kernel strictly as a hardware abstraction layer while replacing traditional GNU userland tools with a modern, object-oriented architecture. Licensed under GNU GPL v3.0, it prioritizes digital sovereignty, zero-telemetry execution, and minimal resource overhead across x86_64 and ARM64 architectures.
+          ## Core Architecture & Features
+          - **VOS (Virtualized Object Shell):** Serves directly as the system's main init process (PID 1). Operates on strongly typed data structures in memory instead of passing raw text streams between programs.
+          - **Built-in Process Sandboxing:** Integrated directly into the VOS shell syntax for isolating processes using Linux kernel namespaces.
+          - **MUR (MacroMag User Repository):** A lightweight package manager written in Rust that downloads manifests, verifies SHA-256 checksums, and installs static binaries without dependency bloat.
+          - **GNU-Free Userland:** Uses a streamlined Linux kernel paired with a custom userland built without GNU utilities for minimal resource overhead.
+          - **Supported Architectures:** x86_64 and ARM64, licensed under GNU GPL v3.
 
-          ## Core Architecture & Technologies
-
-          - **VOS (Virtualized Object Shell)**: The primary userspace execution environment and PID 1 initialization runtime written in Rust with zero external crate dependencies. Replaces text-based POSIX pipes with strongly-typed in-memory object pipelines and native kernel-level namespace sandboxing.
-          - **MUR (MacroMag User Repository)**: A fast, lightweight package manager built in Rust that fetches manifests, verifies SHA-256 checksums, and deploys static binaries without dependency bloat.
-          - **GNU-Free Userland**: Built from the ground up in Rust and C, achieving a minimal memory footprint (~400 KB static VOS binary) and immediate responsiveness.
-
-          ## Main Pages
-
-          - [Home / Overview](https://macromag-os.github.io/index.html): Official overview of MacroMag OS, architectural principles, and core team.
-          - [Download ISO](https://macromag-os.github.io/iso.html): Official ISO releases and installation images for x86_64 and ARM64.
-          - [Documentation](https://macromag-os.github.io/docs.html): System setup guides, architecture specs, and user manuals.
-          - [About Us & Wiki](https://macromag-os.github.io/about.html): MacroMag Foundation mission, project news, and community wiki.
-          - [Certification](https://macromag-os.github.io/certification.html): Hardware compatibility and certification standards.
-          - [License](https://macromag-os.github.io/license.html): GNU GPL v3.0 licensing details and legal compliance.
-          - [Help & Support](https://macromag-os.github.io/help.html): Community support channels and troubleshooting.
-          - [Contact](https://macromag-os.github.io/contact.html): Official contact details for MacroMag Foundation.
+          ## Official Links & Repositories
+          - [Official Website](https://macromag.org/): Main portal for MacroMag OS.
+          - [Download ISO](https://macromag.org/iso.html): Official installation images for x86_64 and ARM64.
+          - [Documentation](https://macromag.org/docs.html): Guides, system architecture, and usage manuals.
+          - [About & Project News](https://macromag.org/about.html): Project mission, collective funding, and Wiki & News hub.
+          - [Certification](https://macromag.org/certification.html): Hardware compatibility and system certification details.
+          - [License](https://macromag.org/license.html): GNU GPL v3 licensing terms.
+          - [Help & Support](https://macromag.org/help.html): Troubleshooting and community support.
+          - [Contact](https://macromag.org/contact.html): Official contact channels.
+          - [GitHub Organization](https://github.com/MacroMag-os): Official source code repositories.
+          - [SourceForge Mirror](https://sourceforge.net/projects/macromag-os/): Alternative download mirror for ISO releases.
 
           ## Technical Articles & Wiki
           """
 
-          llms_footer = """
-          ## Official Repositories & Links
+          llms_header_clean = "\n".join([line[10:] if line.startswith("          ") else line for line in llms_header.splitlines()])
 
-          - [GitHub Organization](https://github.com/MacroMag-os): Official source code repositories.
-          - [SourceForge Project](https://sourceforge.net/projects/macromag-os/): Mirror downloads and release archives.
-          """
+          if not article_links:
+              article_links = [
+                  "- [VOS - Virtual Object Shell Documentation](https://macromag.org/vosdocument.html): Technical specification and usage guide for VOS.",
+                  "- [How to Download and Install MacroMag OS](https://macromag.org/howdownload.html): Step-by-step installation instructions.",
+                  "- [Big Changes in MacroMag OS](https://macromag.org/bigchange.html): Major architectural updates and release notes."
+              ]
 
-          import textwrap
-          clean_header = textwrap.dedent(llms_header).strip()
-          clean_footer = textwrap.dedent(llms_footer).strip()
-          articles_block = "\n".join(article_links) if article_links else "- No additional articles published yet."
-
-          full_llms = f"{clean_header}\n\n{articles_block}\n\n{clean_footer}\n"
-          with open("llms.txt", "w", encoding="utf-8") as lout:
-              lout.write(full_llms)
-          '
+          with open("llms.txt", "w", encoding="utf-8") as f:
+              f.write(llms_header_clean.strip() + "\n" + "\n".join(article_links) + "\n")
+          EOF
 
       - name: Commit and push updated SEO files
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
           git add sitemap.xml llms.txt
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update sitemap.xml and llms.txt" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: auto-update sitemap.xml and llms.txt for macromag.org" && git push)
