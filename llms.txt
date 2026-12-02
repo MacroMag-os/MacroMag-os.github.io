@@ -20,11 +20,9 @@
 - [Contact](https://macromag.org/contact.html): Official contact channels.
 - [GitHub Organization](https://github.com/MacroMag-os): Official source code repositories.
 - [SourceForge Mirror](https://sourceforge.net/projects/macromag-os/): Alternative download mirror for ISO releases.
-- [Codeberg](https://codeberg.org/Macromag-os/MacroMag-os): Codeberg Repository 
-- [Gitlab](https://gitlab.com/Macromag-os/Macromag-os): Gitlab Mirror
 
 ## Technical Articles & Wiki
- Technical article and documentation for MacroMag OS.
+- [Job Application - MacroMag Foundation](https://macromag.org/apply.html): Technical article and documentation for MacroMag OS.
 - [bigchange.html](https://macromag.org/bigchange.html): Technical article and documentation for MacroMag OS.
 - [howdownload.html](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
 - [Redirecting to HS Platform...](https://macromag.org/hs-platform/index.html): Technical article and documentation for MacroMag OS.
