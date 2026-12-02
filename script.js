@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <button class="mm-hamburger" id="mm-menu-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
       <ul class="mm-nav-menu" id="mm-nav-menu">
         <li><a href="/index.html">Overview</a></li>
-        <li><a href="/about.html">About Us</a></li>
+        <li><a href="/about.html">Wiki</a></li>
         <li><a href="/howdownload.html">Download</a></li>
         <li><a href="/certification.html">Certification</a></li>
         <li><a href="/contact.html">Contact</a></li>
