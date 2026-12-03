@@ -77,7 +77,7 @@
       margin-bottom: 8px;
     }
     p { margin: 10px 0; color: var(--text); }
-    ul { padding-left: 22px; margin: 10px 0; }
+    ul, ol { padding-left: 22px; margin: 10px 0; }
     li { margin-bottom: 8px; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -123,9 +123,9 @@
     <a class="brand" href="index.html">MacroMag OS</a>
     <nav>
       <a href="index.html">Home</a>
-       <a href="contact.html">Contact</a>
-       <a href="iso.html">Download</a>
-       <a href="about.html">Wiki</a>
+      <a href="contact.html">Contact</a>
+      <a href="iso.html">Download</a>
+      <a href="about.html">Wiki</a>
       <a href="docs.html">Docs</a>
       <a href="help.html" class="active">Help</a>
       <a href="https://github.com/MacroMag-os/MacroMag-os">GitHub</a>
@@ -136,47 +136,43 @@
 <main>
   <h1>Building &amp; Running</h1>
 
-  <h3>Build from Source (<code>x86_64</code>)</h3>
+  <h3>System Requirements (<code>x86_64</code>)</h3>
+  <ul>
+    <li><strong>Architecture:</strong> 64-bit x86 (<code>x86_64</code>) only.</li>
+    <li><strong>Minimum RAM:</strong> 4 GB of memory is required to run the Xfce graphical environment.</li>
+    <li><strong>Boot Mode:</strong> UEFI or Legacy BIOS.</li>
+  </ul>
+
+  <h3>Build from Source</h3>
   <pre><code>git clone https://github.com/MacroMag-os/MacroMag-os &amp;&amp; cd MacroMag-os
 chmod +x buildiso.sh &amp;&amp; ./buildiso.sh</code></pre>
 
-  <h3>ARM64 (<code>aarch64</code>)</h3>
-  <ul>
-    <li>Boot <code>MacroMag-x86_64.iso</code> (UEFI/BIOS) to test queries or run <code>sys.install("/dev/sda")</code>.</li>
-    <li>For ARM64, extract <code>boot/vmlinuz</code> and <code>boot/initramfs.img</code> from <code>MacroMag-aarch64.iso</code> and boot via QEMU (<code>-M virt</code>, <code>-cpu cortex-a57</code>) with 2 GB of memory.</li>
-  </ul>
+  <h2>Running MacroMag OS 3.0 (Xfce)</h2>
+  <p>MacroMag OS 3.0 boots directly into the Xfce graphical desktop environment on 64-bit PCs and virtual machines.</p>
 
-  <h2>Running MacroMag OS on Android (Termux)</h2>
-  <p>You can boot the <code>aarch64</code> build of MacroMag OS directly on Android without root access using QEMU inside Termux.</p>
+  <h3>1. Boot on Physical Hardware</h3>
+  <ol>
+    <li>Download <code>MacroMag-x86_64.iso</code> (Version 3.0) from the <a href="iso.html">Download</a> page.</li>
+    <li>Flash the ISO image to a USB drive using Rufus, BalenaEtcher, or <code>dd</code>.</li>
+    <li>Boot your PC from the USB drive (UEFI or BIOS) to enter the live Xfce session.</li>
+    <li>Open the terminal and run <code>sys.install("/dev/sda")</code> to install the system on your drive.</li>
+  </ol>
 
-  <h3>1. Install Dependencies</h3>
-  <p>Open Termux and install the headless ARM64 QEMU emulator along with <code>p7zip</code> and <code>wget</code>:</p>
-  <pre><code>pkg update -y &amp;&amp; pkg install -y qemu-system-aarch64-headless p7zip wget
-mkdir -p ~/macromag &amp;&amp; cd ~/macromag</code></pre>
-
-  <h3>2. Download ISO and Extract Boot Files</h3>
-  <p>Fetch the <code>v0.2.0-arm64</code> ISO image and extract the Linux kernel (<code>boot/vmlinuz</code>) and initial RAM filesystem (<code>boot/initramfs.img</code>):</p>
-  <pre><code>wget -O MacroMag-aarch64.iso https://github.com/MacroMag-os/MacroMag-os/releases/download/v0.2.0-arm64/MacroMag-aarch64.iso
-7z x MacroMag-aarch64.iso boot/vmlinuz boot/initramfs.img -y</code></pre>
-
-  <h3>3. Boot in QEMU</h3>
-  <p>Start the virtual machine with serial console output (<code>ttyAMA0</code>) and user-mode networking enabled (required for <code>mur sync</code>):</p>
-  <pre><code>qemu-system-aarch64 \
-  -M virt \
-  -cpu cortex-a57 \
-  -m 2G \
-  -nographic \
-  -netdev user,id=net0 \
-  -device virtio-net-pci,netdev=net0 \
-  -kernel boot/vmlinuz \
-  -initrd boot/initramfs.img \
-  -append "console=ttyAMA0 rdinit=/init"</code></pre>
+  <h3>2. Test in QEMU (Graphical Mode)</h3>
+  <p>Start a virtual machine with 4 GB of RAM, a virtual GPU, and hardware virtualization enabled:</p>
+  <pre><code>qemu-system-x86_64 \
+  -enable-kvm \
+  -m 4G \
+  -cpu host \
+  -smp 2 \
+  -vga virtio \
+  -cdrom MacroMag-x86_64.iso \
+  -boot d</code></pre>
 
   <h3>Useful Controls &amp; Optional Disk</h3>
   <ul>
-    <li><strong>Exit QEMU:</strong> Press <code>Ctrl+A</code>, release both keys, then press <code>X</code>.</li>
-    <li><strong>Test Disk Installation (<code>sys.install</code>):</strong> Create a virtual disk image (<code>qemu-img create -f qcow2 disk.qcow2 2G</code>) and append <code>-drive file=disk.qcow2,if=virtio,format=qcow2</code> to the QEMU command.</li>
-    <li><strong>Sync Packages:</strong> Write in terminal <code>mur sync</code>.</li>
+    <li><strong>Test Disk Installation (<code>sys.install</code>):</strong> Create a virtual disk image (<code>qemu-img create -f qcow2 disk.qcow2 10G</code>) and append <code>-drive file=disk.qcow2,if=virtio,format=qcow2</code> to the QEMU command.</li>
+    <li><strong>Sync Packages:</strong> Run <code>mur sync</code> in the terminal.</li>
   </ul>
 </main>
 
