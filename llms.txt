@@ -22,6 +22,7 @@
 - [SourceForge Mirror](https://sourceforge.net/projects/macromag-os/): Alternative download mirror for ISO releases.
 
 ## Technical Articles & Wiki
+- [OSHELL.html](https://macromag.org/OSHELL.html): Technical article and documentation for MacroMag OS.
 - [Job Application - MacroMag Foundation](https://macromag.org/apply.html): Technical article and documentation for MacroMag OS.
 - [bigchange.html](https://macromag.org/bigchange.html): Technical article and documentation for MacroMag OS.
 - [howdownload.html](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
