@@ -11,6 +11,11 @@
     <link>https://macromag.org/news/version-2-5v.html</link>
     <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
     <description>MacroMag OS 2.5v is now available for x86_64 and ARM64 with Virtual Object Shell (VOS) and MacroMag User Repo (MUR).</description>
+    
+     <title>MacroMag OS Version 3.0v with xfce Released</title>
+    <link>https://macromag.org/news/version-3.0-with-xfce.html</link>
+    <pubDate>Sun, 05 Dec 2026 21:00:00 +0000</pubDate>
+    <description>MacroMag OS 3.0v is now available for x86_64 and ARM64 with Virtual Object Shell (VOS) and MacroMag User Repo (MUR), with xfce interface and GIMP,Chrome and libre office package.</description>
   </item>
 </channel>
 </rss>
