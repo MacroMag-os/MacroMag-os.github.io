@@ -91,6 +91,12 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://macromag.org/news/version-3.0-with-xfce.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://macromag.org/oshell.html</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
