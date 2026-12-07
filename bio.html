@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>documentation</title>
+  <style>
+    body {
+      background-color: #111315;
+      color: #d6dbe0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.65;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid #2b3036;
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      color: #ffffff;
+      font-size: 1.9rem;
+      margin: 0 0 0.4rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .lead-author {
+      color: #8b949e;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    h2 {
+      color: #ffffff;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-left: 3px solid #58a6ff;
+      padding-left: 0.75rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      margin: 0 0 1.2rem 0;
+    }
+
+    dl {
+      margin: 0;
+    }
+
+    dt {
+      color: #ffffff;
+      font-weight: bold;
+      margin-top: 1.2rem;
+    }
+
+    dd {
+      margin: 0.35rem 0 0 1.25rem;
+      color: #b8c0c8;
+    }
+
+    ul.links {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+    }
+
+    ul.links li {
+      margin-bottom: 0.6rem;
+    }
+
+    ul.links li::before {
+      content: "-> ";
+      color: #58a6ff;
+    }
+
+    a {
+      color: #58a6ff;
+      text-decoration: none;
+      border-bottom: 1px dotted #58a6ff;
+    }
+
+    a:hover {
+      color: #ffffff;
+      border-bottom-style: solid;
+    }
+
+    .legal-box {
+      background-color: #16191d;
+      border: 1px solid #2b3036;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #2b3036;
+      color: #768390;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>MacroMag OS</h1>
+      <p class="lead-author">Project Lead: Adrian Morawski</p>
+    </header>
+
+    <section>
+      <p>
+        <strong>MacroMag OS</strong> is an open-source Linux distribution built around our proprietary 
+        <strong>Virtualized Object Shell (VOS)</strong> and custom package manager <strong>(MUR)</strong>. 
+        We stepped away from heavy system components like <code>systemd</code> and GNU utilities, choosing 
+        to build our own lightweight alternatives written in <strong>Rust</strong> and <strong>C</strong>.
+      </p>
+      <p>
+        We offer two editions: <strong>Xfce</strong> (graphical) and <strong>CLI</strong> (text-based), 
+        both supporting <strong>x86-64</strong> and <strong>Arm64</strong> architectures. The Xfce edition 
+        comes with VOS and essential desktop software out of the box, including GIMP, Chrome, and LibreOffice. 
+        The CLI edition is significantly lighter and adds support for <strong>32-bit architectures</strong>, 
+        targeting Raspberry Pi boards and legacy development hardware. This directly supports our core mission: 
+        fighting e-waste by keeping functional silicon and older hardware running instead of throwing it away.
+      </p>
+    </section>
+
+    <section>
+      <h2>Core Concepts</h2>
+      <dl>
+        <dt>VOS (Virtualized Object Shell)</dt>
+        <dd>
+          A modern successor to PowerShell focused on full virtualization rather than AI bloat. 
+          It is a fast, lightweight, yet powerful shell that serves as the backbone of the entire operating system.
+        </dd>
+
+        <dt>MUR (MacroMag User Repository)</dt>
+        <dd>
+          Our dedicated package repository built specifically for MacroMag OS. 
+          MUR currently hosts 500 packages ready for installation.
+        </dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Major Milestones</h2>
+      <p>
+        A lot has changed over the past few months, and special thanks go out to the core team: 
+        <strong>Alan, Marek, and Juliusz</strong>. Together, we built the Xfce desktop environment to make 
+        the system approachable while keeping VOS at the center of daily workflows—though we still 
+        recommend the CLI edition for power users.
+      </p>
+      <p>
+        We also launched our official website at <a href="https://macromag.org">macromag.org</a> as we grow 
+        into a full-fledged collective. To fund ongoing development, we accept community donations via 
+        <strong>Open Collective</strong> (under our fiscal host, <strong>Open Source Europe</strong>).
+      </p>
+    </section>
+
+    <section>
+      <h2>Licensing &amp; Trademarks</h2>
+      <div class="legal-box">
+        MacroMag OS is open-source software licensed under the <strong>GNU GPL v3</strong>. However, 
+        trademark rights to the name &ldquo;MacroMag OS&rdquo;, the &ldquo;MM&rdquo; monogram, and 
+        project branding belong to project lead <strong>Adrian Morawski</strong>. Please direct all 
+        project inquiries and sponsorship requests to him.
+      </div>
+    </section>
+
+    <section>
+      <h2>Official Links</h2>
+      <ul class="links">
+        <li><a href="https://github.com/Macromag-os/Macromag-os">GitHub Repository</a></li>
+        <li><a href="https://codeberg.org/Macromag-os/Macromag-os">Codeberg Mirror</a></li>
+        <li><a href="https://sourceforge.net/projects/macromag/">SourceForge Releases</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      &copy; 2026 MacroMag OS Collective.
+    </footer>
+  </main>
+</body>
+</html>
