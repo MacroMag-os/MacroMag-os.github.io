@@ -5,13 +5,13 @@
     "link": "#vos"
   },
   {
-    "tytul": "Hardware Requirements (x86_64 & RISC-V)",
-    "opis": "Zero-telemetry stripped-down Linux Kernel built for digital sovereignty and reviving legacy PCs.",
+    "tytul": "Hardware Requirements (x86_64 & ARM64)",
+    "opis": "Zero-telemetry stripped-down Linux Kernel built for PC (x86_64) and ARM64 / Raspberry Pi, designed for digital sovereignty and reviving legacy hardware.",
     "link": "#kernel"
   },
   {
-    "tytul": "GNU GPL v3.0 License",
-    "opis": "Free open-source Community edition and future Enterprise ecosystem.",
+    "tytul": "GNU GPL v3.0 & BSL 1.1 License",
+    "opis": "Free open-source Community edition under GNU GPL v3.0, with VOS Shell licensed under Business Source License 1.1.",
     "link": "#license"
   },
   {
