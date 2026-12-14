@@ -3,184 +3,354 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MacroMag OS – Help &amp; Boot Guide</title>
+  <title>MacroMag OS – Official Documentation &amp; User Guide</title>
+  <meta name="description" content="Official documentation and user guide for MacroMag OS. Discover our ultra-lightweight ~400 MB Alpine-based Linux distribution with a richly customized Xfce desktop, no GNU/systemd bloat, VOS shell, MUR package manager, Steam, Docker GUI, and Raspberry Pi support.">
+  <meta name="keywords" content="MacroMag OS, MacroMag documentation, lightweight Linux, 400 MB Linux, Alpine Linux Xfce, no systemd, no GNU, VOS shell, MUR, Raspberry Pi Linux, Steam Linux, Adrian Morawski">
+  <meta name="author" content="Adrian Morawski & MacroMag OS 5-Person Collective">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://macromag.org/help.html">
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MacroMag OS – Official Documentation & User Guide">
+  <meta property="og:description" content="Official documentation for MacroMag OS: ~400 MB footprint on PC & Raspberry Pi, richly customized Xfce, no GNU/systemd, VOS shell, GUI Docker & SSH tools.">
+  <meta property="og:url" content="https://macromag.org/help.html">
+  <meta property="og:site_name" content="MacroMag OS">
+
+  <!-- Structured Data for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "MacroMag OS – Official Documentation & User Guide",
+    "description": "Official project documentation covering MacroMag OS architecture, ~400 MB image variants for x86_64 and Raspberry Pi, VOS shell, MUR repository, GUI apps, and gaming support.",
+    "url": "https://macromag.org/help.html",
+    "author": {
+      "@type": "Person",
+      "name": "Adrian Morawski"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "MacroMag OS Collective",
+      "url": "https://macromag.org"
+    },
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html"
+  }
+  </script>
+
   <style>
     :root {
-      --bg: #ffffff;
-      --text: #111827;
-      --muted: #4b5563;
-      --border: #e5e7eb;
-      --code-bg: #f3f4f6;
-      --accent: #16a34a;
-      --nav-bg: #111827;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --code-bg: #020617;
     }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-    }
-    header {
-      background: var(--nav-bg);
-      color: #ffffff;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand {
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #ffffff;
-      text-decoration: none;
-    }
-    nav a {
-      color: #d1d5db;
-      text-decoration: none;
-      margin-left: 18px;
-      font-size: 0.95rem;
-    }
-    nav a:hover, nav a.active {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-    main {
-      max-width: 860px;
-      margin: 32px auto;
-      padding: 0 20px 48px;
-    }
-    h1 {
-      font-size: 1.9rem;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    h2 {
-      font-size: 1.4rem;
-      margin-top: 32px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
-    h3 {
-      font-size: 1.12rem;
-      margin-top: 22px;
-      margin-bottom: 8px;
-    }
-    p { margin: 10px 0; color: var(--text); }
-    ul, ol { padding-left: 22px; margin: 10px 0; }
-    li { margin-bottom: 8px; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: var(--code-bg);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-    pre {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-    pre code {
-      background: none;
+      line-height: 1.65;
+      margin: 0;
       padding: 0;
     }
-    footer {
-      max-width: 860px;
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+    }
+    nav {
+      max-width: 1050px;
       margin: 0 auto;
-      padding: 20px;
-      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 1.25rem;
+    }
+    nav a:hover, nav a.active {
+      color: var(--accent);
+    }
+    main {
+      max-width: 1050px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+    h1, h2, h3 {
+      color: #ffffff;
+      margin-top: 2.2rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    h2 {
+      font-size: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+    p, li {
+      color: #e2e8f0;
+    }
+    .lead {
+      font-size: 1.12rem;
       color: var(--muted);
-      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background-color: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background-color: #0b1120;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .card h3 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 1.15rem;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    code {
+      padding: 0.15rem 0.4rem;
+      font-size: 0.9em;
+      color: var(--accent-hover);
+    }
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    footer {
+      border-top: 1px solid var(--border);
       text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      margin-top: 4rem;
+      font-size: 0.9rem;
+    }
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
     }
   </style>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" href="/favicon.png" sizes="96x96">
-  <meta property="og:image" content="https://macromag.org">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://macromag.org">
-  <link rel="canonical" href="https://macromag.org/help.html" />
 </head>
 <body>
 
 <header>
-  <div class="nav-inner">
-    <a class="brand" href="index.html">MacroMag OS</a>
-    <nav>
+  <nav>
+    <strong>MacroMag OS</strong>
+    <div>
       <a href="index.html">Home</a>
-      <a href="contact.html">Contact</a>
       <a href="iso.html">Download</a>
       <a href="about.html">Wiki</a>
-      <a href="docs.html">Docs</a>
-      <a href="help.html" class="active">Help</a>
-      <a href="https://github.com/MacroMag-os/MacroMag-os">GitHub</a>
-    </nav>
-  </div>
+      <a href="help.html" class="active">Docs &amp; Help</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://github.com/MacroMag-os/MacroMag-os" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </nav>
 </header>
 
 <main>
-  <h1>Building &amp; Running</h1>
+  <span class="badge">Official Project Documentation</span>
+  <h1>MacroMag OS – Official Documentation &amp; User Guide</h1>
+  <p class="lead">
+    <strong>MacroMag OS</strong> is an ultra-lightweight, privacy-respecting Linux distribution built on an Alpine Linux foundation—completely free of GNU and systemd bloat. Created by <strong>Adrian Morawski</strong> and maintained by a dedicated <strong>5-person collective</strong>, it delivers a richly customized, modern <strong>Xfce</strong> desktop experience in just <strong>~400 MB</strong> across both desktop PCs and Raspberry Pi boards.
+  </p>
 
-  <h3>System Requirements (<code>x86_64</code>)</h3>
+  <h2>1. What Makes MacroMag OS Different?</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>MacroMag OS</th>
+        <th>Traditional Desktop Distros</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Image Size (PC &amp; Raspberry Pi)</strong></td>
+        <td><strong>~400 MB</strong> (including full Xfce GUI)</td>
+        <td>2.5 GB – 6+ GB</td>
+      </tr>
+      <tr>
+        <td><strong>Init System &amp; Core</strong></td>
+        <td>Alpine-based, <strong>No systemd, No GNU</strong></td>
+        <td>Heavy systemd &amp; GNU stack</td>
+      </tr>
+      <tr>
+        <td><strong>Desktop Environment</strong></td>
+        <td>Richly themed &amp; customized <strong>Xfce</strong> + custom Dock</td>
+        <td>Plain default desktop or resource-heavy DE</td>
+      </tr>
+      <tr>
+        <td><strong>Next-Gen Shell</strong></td>
+        <td><strong>VOS (Virtual Object Shell)</strong> &amp; dedicated GUI app — PowerShell-class object power without heavy .NET</td>
+        <td>Standard text-only Bash or heavy .NET PowerShell</td>
+      </tr>
+      <tr>
+        <td><strong>Server &amp; Cloud Management</strong></td>
+        <td>Simple <strong>GUI Docker</strong> &amp; <strong>GUI SSH</strong> apps (no terminal fatigue)</td>
+        <td>Manual CLI setup &amp; configuration files</td>
+      </tr>
+      <tr>
+        <td><strong>Privacy &amp; Control</strong></td>
+        <td><em>"Your computer, your rules"</em> — zero telemetry</td>
+        <td>Background analytics or forced updates</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Supported Platforms &amp; Image Variants</h2>
+  <p>MacroMag OS maintains the same ~400 MB efficiency across x86_64 computers and ARM64 single-board computers:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Edition / Target Hardware</th>
+        <th>Format</th>
+        <th>Boot / Install Method</th>
+        <th>Approx. Size</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Desktop PC (x86_64)</strong></td>
+        <td><code>MacroMag-Desktop-x86_64.iso</code></td>
+        <td>UEFI or BIOS (MDR/GPT) Live USB + GUI/CLI Installer</td>
+        <td>~400 MB</td>
+      </tr>
+      <tr>
+        <td><strong>Generic ARM64</strong></td>
+        <td><code>arm64</code> image</td>
+        <td>Direct flash to SD / NVMe</td>
+        <td>~400 MB</td>
+      </tr>
+      <tr>
+        <td><strong>Raspberry Pi 3, 4 &amp; 5</strong></td>
+        <td><code>.img.xz</code></td>
+        <td>Flash with Raspberry Pi Imager, BalenaEtcher, or <code>dd</code></td>
+        <td>~400 MB</td>
+      </tr>
+      <tr>
+        <td><strong>Raspberry Pi Zero</strong></td>
+        <td><code>.img</code></td>
+        <td>Direct flash to microSD card</td>
+        <td>~400 MB</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Built-in Custom Tools &amp; Pre-installed Software</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>VOS &amp; Dedicated VOS App</h3>
+      <p><strong>Virtual Object Shell (VOS)</strong> brings structured, object-oriented scripting as capable as PowerShell—without the heavy .NET runtime. Includes both <code>vos-cli</code> and a dedicated graphical VOS desktop app.</p>
+    </div>
+    <div class="card">
+      <h3>Custom ValiDrive for USB</h3>
+      <p>Built-in custom USB verification and flash-integrity utility inspired by ValiDrive to test USB drives for real capacity, fake storage sectors, and read/write reliability.</p>
+    </div>
+    <div class="card">
+      <h3>Custom Task Manager &amp; Settings</h3>
+      <p>Lightweight, real-time system monitor and unified settings panel designed specifically for MacroMag OS to inspect processes, memory, and hardware instantly.</p>
+    </div>
+    <div class="card">
+      <h3>Simple GUI Docker &amp; SSH Apps</h3>
+      <p>Deploy containers with the <strong>Docker Cloud</strong> app and launch or manage remote connections using the <strong>Simple SSH</strong> graphical utility—no terminal wrestling required.</p>
+    </div>
+    <div class="card">
+      <h3>MUR &amp; Flathub / Flatpak Store</h3>
+      <p>Install native lightweight packages via <strong>MUR (MacroMag User Repo)</strong> or browse thousands of desktop applications through the integrated <strong>Flathub / Flatpak</strong> store.</p>
+    </div>
+    <div class="card">
+      <h3>Work, Media &amp; Hardware Ready</h3>
+      <p>Out-of-the-box <strong>Wi-Fi &amp; Bluetooth</strong> support, <strong>Chromium</strong> browser, <strong>LibreOffice</strong> suite, <strong>GIMP</strong> image editor, <strong>Spotify</strong>, <strong>Discord</strong>, and <strong>MCU (ESP32)</strong> control tools.</p>
+    </div>
+  </div>
+
+  <h2>4. Gaming &amp; Racing Peripherals</h2>
   <ul>
-    <li><strong>Architecture:</strong> 64-bit x86 (<code>x86_64</code>) only.</li>
-    <li><strong>Minimum RAM:</strong> 4 GB of memory is required to run the Xfce graphical environment.</li>
-    <li><strong>Boot Mode:</strong> UEFI or Legacy BIOS.</li>
+    <li><strong>Steam &amp; Proton:</strong> Full Steam client support with Proton pre-configured for running Windows games seamlessly.</li>
+    <li><strong>GPU Drivers:</strong> Ready-to-use graphics acceleration support for <strong>Intel, AMD, and NVIDIA</strong> hardware.</li>
+    <li><strong>Logitech Steering Wheels:</strong> Native plug-and-play support for sim-racing wheels including the <strong>Logitech G923</strong> and related models.</li>
   </ul>
 
-  <h3>Build from Source</h3>
-  <pre><code>git clone https://github.com/MacroMag-os/MacroMag-os &amp;&amp; cd MacroMag-os
-chmod +x buildiso.sh &amp;&amp; ./buildiso.sh</code></pre>
-
-  <h2>Running MacroMag OS 3.0 (Xfce)</h2>
-  <p>MacroMag OS 3.0 boots directly into the Xfce graphical desktop environment on 64-bit PCs and virtual machines.</p>
-
-  <h3>1. Boot on Physical Hardware</h3>
+  <h2>5. Quick Start: Installation &amp; Running</h2>
+  <h3>Physical Hardware (PC &amp; Raspberry Pi)</h3>
   <ol>
-    <li>Download <code>MacroMag-x86_64.iso</code> (Version 3.0) from the <a href="iso.html">Download</a> page.</li>
-    <li>Flash the ISO image to a USB drive using Rufus, BalenaEtcher, or <code>dd</code>.</li>
-    <li>Boot your PC from the USB drive (UEFI or BIOS) to enter the live Xfce session.</li>
-    <li>Open the terminal and run <code>sys.install("/dev/sda")</code> to install the system on your drive.</li>
+    <li>Download the image for your device from the <a href="download.html" style="color: var(--accent);">Download page</a> or <a href="https://github.com/MacroMag-os/MacroMag-os/releases" target="_blank" rel="noopener" style="color: var(--accent);">GitHub Releases</a>.</li>
+    <li>Write the <code>.iso</code> or <code>.img</code> / <code>.img.xz</code> file to a USB drive or SD card using <strong>Rufus</strong>, <strong>BalenaEtcher</strong>, or <code>dd</code>.</li>
+    <li>Boot your machine (UEFI or Legacy BIOS on PC) into the richly styled <strong>Xfce</strong> environment and complete the first-time setup wizard.</li>
+    <li>To install onto an internal PC drive, use the graphical installer or run <code>sys.install("/dev/sda")</code> in the terminal.</li>
   </ol>
 
-  <h3>2. Test in QEMU (Graphical Mode)</h3>
-  <p>Start a virtual machine with 4 GB of RAM, a virtual GPU, and hardware virtualization enabled:</p>
-  <pre><code>qemu-system-x86_64 \
-  -enable-kvm \
-  -m 4G \
-  -cpu host \
-  -smp 2 \
-  -vga virtio \
-  -cdrom MacroMag-x86_64.iso \
-  -boot d</code></pre>
+  <h3>Testing in QEMU (x86_64)</h3>
+  <pre>qemu-system-x86_64 -enable-kvm -m 2G -cpu host -smp 2 -vga virtio -cdrom MacroMag-Desktop-x86_64.iso -boot d</pre>
 
-  <h3>Useful Controls &amp; Optional Disk</h3>
-  <ul>
-    <li><strong>Test Disk Installation (<code>sys.install</code>):</strong> Create a virtual disk image (<code>qemu-img create -f qcow2 disk.qcow2 10G</code>) and append <code>-drive file=disk.qcow2,if=virtio,format=qcow2</code> to the QEMU command.</li>
-    <li><strong>Sync Packages:</strong> Run <code>mur sync</code> in the terminal.</li>
-  </ul>
+  <h3>Essential MUR Commands</h3>
+  <pre>mur sync              # Synchronize MacroMag User Repo metadata
+mur install &lt;pkg&gt;     # Install a package from MUR</pre>
+
+  <h2>6. Credits, Bug Reports &amp; License</h2>
+  <p>
+    <strong>MacroMag OS</strong> is founded and architected by <strong>Adrian Morawski</strong> and developed by the <strong>5-person MacroMag OS Collective</strong>.
+    For bug reports, package requests, and source code, visit our official <a href="https://github.com/MacroMag-os/MacroMag-os/issues" target="_blank" rel="noopener" style="color: var(--accent);">GitHub Issue Tracker</a>.
+  </p>
 </main>
 
 <footer>
-  &copy; 2026 MacroMag OS &middot; Licensed under GNU GPL v3.0
+  <p>&copy; 2026 MacroMag OS &middot; Created by Adrian Morawski &amp; the MacroMag OS Collective &middot; Licensed under <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL v3.0</a></p>
 </footer>
 
-  <script src="script.js"></script>
 </body>
 </html>
