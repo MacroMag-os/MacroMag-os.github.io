@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <a href="/index.html"><img src="/logo.png" alt="MacroMag OS" height="40"></a>
       <button class="mm-hamburger" id="mm-menu-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
       <ul class="mm-nav-menu" id="mm-nav-menu">
-        <li><a href="/index.html">Overview</a></li>
+        <li><a href="/ask.html">Overview</a></li>
         <li><a href="/about.html">Wiki</a></li>
         <li><a href="/howdownload.html">Download</a></li>
         <li><a href="/certification.html">Certification</a></li>
