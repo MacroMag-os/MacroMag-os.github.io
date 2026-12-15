@@ -23,6 +23,7 @@
 
 ## Technical Articles & Wiki
 - [Job Application - MacroMag Foundation](https://macromag.org/apply.html): Technical article and documentation for MacroMag OS.
+- [ask.html](https://macromag.org/ask.html): Technical article and documentation for MacroMag OS.
 - [bigchange.html](https://macromag.org/bigchange.html): Technical article and documentation for MacroMag OS.
 - [documentation](https://macromag.org/bio.html): Technical article and documentation for MacroMag OS.
 - [How to download Macromag OS](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
