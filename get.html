@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 Error - Page Not Found</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', Courier, monospace;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 48px;
+      margin: 0 0 12px 0;
+      color: #58a6ff;
+      letter-spacing: 3px;
+    }
+
+    .cursor {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    p {
+      font-size: 16px;
+      color: #8b949e;
+      max-width: 420px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    a {
+      text-decoration: none;
+      color: #0d1117;
+      background-color: #58a6ff;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    a:hover {
+      background-color: #79c0ff;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>404 Error<span class="cursor">_</span></h1>
+  <p>Oops! The page you're looking for wandered off into the digital void and couldn't be found.</p>
+  <a href="/">Take me home</a>
+
+</body>
+</html>
