@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESP32 Mods</title>
+<meta name="claude:search" content="ESP32 Mods is a browser-based firmware flashing tool for ESP32 microcontrollers. A visitor picks their board model (WROOM-32, S3, C3, C6, H2), picks one of five open-source firmware projects (WLED, Tasmota, ESPHome, MicroPython, Meshtastic), connects the board over USB-C via the Web Serial API, uploads the official .bin file, and watches a live flash progress bar. Styled like a copper-trace circuit board, dark mode by default.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='10' width='12' height='12' rx='1.5' fill='%23C9824C'/%3E%3Cg stroke='%23C9824C' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='13' y1='4' x2='13' y2='10'/%3E%3Cline x1='19' y1='4' x2='19' y2='10'/%3E%3Cline x1='13' y1='22' x2='13' y2='28'/%3E%3Cline x1='19' y1='22' x2='19' y2='28'/%3E%3Cline x1='4' y1='13' x2='10' y2='13'/%3E%3Cline x1='4' y1='19' x2='10' y2='19'/%3E%3Cline x1='22' y1='13' x2='28' y2='13'/%3E%3Cline x1='22' y1='19' x2='28' y2='19'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000000; --panel:#070707; --panel-2:#0d0d0d; --line:#1d3a38;
+  --copper:#00e5d4; --copper-bright:#5ffff0; --cyan:#00e5d4;
+  --ink:#baffff; --ink-dim:#4fb8b0; --danger:#ff6b6b;
+  --radius:10px;
+  color-scheme: dark;
+  box-sizing:border-box;
+  padding-top: env(safe-area-inset-top,0px);
+  padding-bottom: env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top: env(safe-area-inset-top,0px);}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#000000; --panel:#070707; --panel-2:#0d0d0d; --line:#1d3a38;
+    --copper:#00c9bb; --copper-bright:#00e5d4; --cyan:#00c9bb;
+    --ink:#baffff; --ink-dim:#4fb8b0; --danger:#ff6b6b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --panel:#070707; --panel-2:#0d0d0d; --line:#1d3a38;
+  --copper:#00e5d4; --copper-bright:#5ffff0; --cyan:#00e5d4;
+  --ink:#baffff; --ink-dim:#4fb8b0; --danger:#ff6b6b;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+  font-family:'IBM Plex Mono',monospace; line-height:1.55;
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(201,130,76,.07), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(79,209,197,.06), transparent 45%);
+}
+h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif;}
+a{color:var(--copper-bright);}
+::selection{background:var(--copper); color:#0c1310;}
+
+.wrap{max-width:760px; margin:0 auto; padding:48px 20px 72px;}
+
+header.top{display:flex; align-items:center; justify-content:space-between; margin-bottom:34px; gap:12px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand svg{flex-shrink:0;}
+.brand-text{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.15rem; letter-spacing:.01em;}
+.brand-text span{color:var(--copper-bright);}
+.theme-toggle{
+  background:none; border:1px solid var(--line); color:var(--ink-dim);
+  border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:.95rem;
+}
+
+.intro{margin-bottom:38px;}
+.intro h1{font-size:clamp(1.9rem,5vw,2.6rem); line-height:1.08; margin:0 0 14px; max-width:16ch;}
+.intro p{color:var(--ink-dim); max-width:56ch; font-size:.97rem;}
+.notice{
+  margin-top:18px; border:1px solid var(--line); border-left:3px solid var(--cyan);
+  background:var(--panel); border-radius:6px; padding:12px 16px; font-size:.86rem; color:var(--ink-dim);
+}
+.notice b{color:var(--ink);}
+
+.track{position:relative; display:flex; flex-direction:column; gap:0;}
+.step{
+  position:relative; padding:28px 0 28px 46px; border-left:2px solid var(--line);
+  margin-left:17px;
+}
+.step:last-child{border-left-color:transparent;}
+.step::before{
+  content:attr(data-n); position:absolute; left:-18px; top:28px;
+  width:34px; height:34px; border-radius:50%; background:var(--panel-2);
+  border:2px solid var(--line); display:flex; align-items:center; justify-content:center;
+  font-size:.85rem; color:var(--ink-dim); font-weight:600;
+}
+.step.active::before{border-color:var(--copper); color:var(--copper-bright); background:var(--panel);}
+.step.done::before{content:'✓'; border-color:var(--cyan); color:var(--cyan); background:var(--panel);}
+.step.locked{opacity:.4; pointer-events:none;}
+.step h2{font-size:1.05rem; margin:0 0 4px;}
+.step .sub{color:var(--ink-dim); font-size:.85rem; margin:0 0 16px;}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px;}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; cursor:pointer; text-align:left; color:var(--ink); font-family:inherit;
+  transition:border-color .15s ease;
+}
+.card:hover{border-color:var(--copper);}
+.card.sel{border-color:var(--copper); background:var(--panel-2); box-shadow:0 0 0 1px var(--copper) inset;}
+.card .name{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.95rem; display:block; margin-bottom:3px;}
+.card .meta{font-size:.74rem; color:var(--ink-dim);}
+
+.pkg-detail{
+  margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; font-size:.87rem; display:none;
+}
+.pkg-detail.show{display:block;}
+.pkg-detail .row{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; background:var(--copper); color:#000000;
+  border:none; padding:10px 18px; border-radius:7px; font-family:'Space Grotesk',sans-serif;
+  font-weight:600; font-size:.9rem; cursor:pointer; text-decoration:none;
+}
+.btn:hover{background:var(--copper-bright);}
+.btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink);}
+.btn.ghost:hover{border-color:var(--copper);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+
+.filebox{
+  margin-top:14px; border:1px dashed var(--line); border-radius:var(--radius);
+  padding:18px; text-align:center; font-size:.85rem; color:var(--ink-dim);
+}
+.filebox.has-file{border-style:solid; border-color:var(--cyan); color:var(--ink);}
+.filebox input{display:none;}
+
+.port-info{
+  margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px 16px; font-size:.85rem; display:none;
+}
+.port-info.show{display:block;}
+.port-info dt{color:var(--ink-dim); display:inline-block; width:110px;}
+.port-info dd{display:inline; margin:0; color:var(--cyan);}
+.port-info div{margin-bottom:4px;}
+
+.progress-wrap{margin-top:16px; display:none;}
+.progress-wrap.show{display:block;}
+.progress-label{display:flex; justify-content:space-between; font-size:.82rem; color:var(--ink-dim); margin-bottom:6px;}
+.bar{height:10px; background:var(--panel-2); border-radius:999px; overflow:hidden; border:1px solid var(--line);}
+.bar-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--copper),var(--cyan)); transition:width .25s ease;}
+.log{
+  margin-top:10px; background:#08100c; border:1px solid var(--line); border-radius:7px;
+  padding:10px 12px; font-size:.76rem; color:#8fe0b0; max-height:120px; overflow-y:auto; white-space:pre-wrap;
+}
+:root[data-theme="dark"] .log, html:not([data-theme="light"]) .log{color:#8fe0b0;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .log{background:#0c1310; color:#bdf5d4;}}
+
+.done-panel{
+  margin-top:16px; text-align:center; padding:26px 14px; border:1px solid var(--cyan);
+  border-radius:var(--radius); background:var(--panel); display:none;
+}
+.done-panel.show{display:block;}
+.done-panel .mark{font-size:2.1rem; color:var(--cyan); margin-bottom:8px;}
+.done-panel h3{margin:0 0 6px;}
+.done-panel p{color:var(--ink-dim); font-size:.86rem; margin:0 0 16px;}
+
+footer{margin-top:48px; border-top:1px solid var(--line); padding-top:18px; font-size:.78rem; color:var(--ink-dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+footer a{color:var(--ink-dim);}
+
+@media (max-width:420px){
+  .step{padding-left:38px; margin-left:12px;}
+  .step::before{left:-16px; width:30px; height:30px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32"><rect x="10" y="10" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--copper)"/><g stroke="var(--copper)" stroke-width="2" stroke-linecap="round"><line x1="13" y1="4" x2="13" y2="10"/><line x1="19" y1="4" x2="19" y2="10"/><line x1="13" y1="22" x2="13" y2="28"/><line x1="19" y1="22" x2="19" y2="28"/><line x1="4" y1="13" x2="10" y2="13"/><line x1="4" y1="19" x2="10" y2="19"/><line x1="22" y1="13" x2="28" y2="13"/><line x1="22" y1="19" x2="28" y2="19"/></g></svg>
+      <div class="brand-text">ESP32<span>.</span>Mods</div>
+    </div>
+    <button class="theme-toggle" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <div class="intro">
+    <h1>Flash your board in the browser.</h1>
+    <p>Pick a model, pick an official open-source firmware, connect over USB‑C, and flash it — no installer, no command line. Runs entirely in this tab using the Web Serial API.</p>
+    <div class="notice"><b>Only official firmware.</b> Every package below links to its project's own release page. Always download the .bin from the source linked here — never from a third party.</div>
+  </div>
+
+  <div class="track" id="track">
+
+    <section class="step active" data-n="1" id="step1">
+      <h2>Select your board</h2>
+      <p class="sub">Pick the chip printed on your module.</p>
+      <div class="grid" id="modelGrid"></div>
+    </section>
+
+    <section class="step locked" data-n="2" id="step2">
+      <h2>Choose a firmware</h2>
+      <p class="sub">Five well-known, open-source ESP32 projects.</p>
+      <div class="grid" id="pkgGrid"></div>
+      <div class="pkg-detail" id="pkgDetail"></div>
+    </section>
+
+    <section class="step locked" data-n="3" id="step3">
+      <h2>Connect the board</h2>
+      <p class="sub">Plug in the USB‑C cable, then grant the browser serial permission.</p>
+      <button class="btn" id="connectBtn">Connect via USB‑C</button>
+      <dl class="port-info" id="portInfo"></dl>
+    </section>
+
+    <section class="step locked" data-n="4" id="step4">
+      <h2>Load the firmware file</h2>
+      <p class="sub">Download the .bin above, then upload it here.</p>
+      <label class="filebox" id="fileBox" for="fileInput">Drop or tap to choose the .bin file</label>
+      <input type="file" id="fileInput" accept=".bin">
+    </section>
+
+    <section class="step locked" data-n="5" id="step5">
+      <h2>Install</h2>
+      <p class="sub">This erases the board's flash and writes the new firmware.</p>
+      <button class="btn" id="flashBtn">Start flashing</button>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-label"><span id="progressStage">Erasing…</span><span id="progressPct">0%</span></div>
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+        <div class="log" id="logBox"></div>
+      </div>
+      <div class="done-panel" id="donePanel">
+        <div class="mark">✓</div>
+        <h3>Firmware installed</h3>
+        <p>Your board rebooted into the new firmware. Unplug and replug if it doesn't appear.</p>
+        <button class="btn ghost" id="resetBtn">Flash another board</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span>Web Serial requires Chrome or Edge on desktop.</span>
+    <span>Not affiliated with Espressif.</span>
+  </footer>
+</div>
+
+<script type="module">
+let ESPLoader, Transport;
+try {
+  ({ ESPLoader, Transport } = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/+esm'));
+} catch (e) { console.error('esptool-js failed to load', e); }
+
+const MODELS = [
+  { id:'wroom32', name:'ESP32-WROOM-32', meta:'Classic dual-core' },
+  { id:'s3', name:'ESP32-S3', meta:'USB native, AI accel' },
+  { id:'c3', name:'ESP32-C3', meta:'RISC‑V, low cost' },
+  { id:'c6', name:'ESP32-C6', meta:'Wi‑Fi 6 + Thread' },
+  { id:'h2', name:'ESP32-H2', meta:'Thread / Zigbee' },
+];
+
+const PACKAGES = [
+  { id:'wled', name:'WLED', meta:'LED controller',
+    desc:'Addressable LED strip controller with a web UI, effects engine and sync protocols.',
+    link:'https://install.wled.me/', linkLabel:'Get WLED (official web installer)' },
+  { id:'tasmota', name:'Tasmota', meta:'Smart home', 
+    desc:'Open-source firmware for smart switches, plugs and sensors, with MQTT and a local web UI.',
+    link:'https://tasmota.github.io/install/', linkLabel:'Get Tasmota (official installer)' },
+  { id:'esphome', name:'ESPHome', meta:'Home Assistant',
+    desc:'Turns your board into a native Home Assistant device, configured with simple YAML.',
+    link:'https://web.esphome.io/', linkLabel:'Get ESPHome (official web tool)' },
+  { id:'micropython', name:'MicroPython', meta:'Scripting',
+    desc:'A Python 3 runtime for microcontrollers — write and run scripts directly on the board.',
+    link:'https://micropython.org/download/', linkLabel:'Get MicroPython (official downloads)' },
+  { id:'meshtastic', name:'Meshtastic', meta:'LoRa mesh',
+    desc:'Off-grid encrypted mesh messaging between LoRa radios, no cell network required.',
+    link:'https://flasher.meshtastic.org/', linkLabel:'Get Meshtastic (official web flasher)' },
+];
+
+const state = { model:null, pkg:null, port:null, transport:null, loader:null, file:null };
+
+const modelGrid = document.getElementById('modelGrid');
+MODELS.forEach(m=>{
+  const b = document.createElement('button');
+  b.className = 'card'; b.type='button';
+  b.innerHTML = `<span class="name">${m.name}</span><span class="meta">${m.meta}</span>`;
+  b.onclick = () => { state.model = m; [...modelGrid.children].forEach(c=>c.classList.remove('sel')); b.classList.add('sel'); unlock(2); };
+  modelGrid.appendChild(b);
+});
+
+const pkgGrid = document.getElementById('pkgGrid');
+const pkgDetail = document.getElementById('pkgDetail');
+PACKAGES.forEach(p=>{
+  const b = document.createElement('button');
+  b.className = 'card'; b.type='button';
+  b.innerHTML = `<span class="name">${p.name}</span><span class="meta">${p.meta}</span>`;
+  b.onclick = () => {
+    state.pkg = p; [...pkgGrid.children].forEach(c=>c.classList.remove('sel')); b.classList.add('sel');
+    pkgDetail.classList.add('show');
+    pkgDetail.innerHTML = `<p style="margin:0 0 12px; color:var(--ink-dim)">${p.desc}</p>
+      <div class="row"><a class="btn" href="${p.link}" target="_blank" rel="noopener">${p.linkLabel}</a></div>`;
+    unlock(3);
+  };
+  pkgGrid.appendChild(b);
+});
+
+function unlock(n){
+  document.getElementById('step'+n).classList.remove('locked');
+  if (n>1) for(let i=1;i<n;i++) document.getElementById('step'+i).classList.add('done');
+  document.getElementById('step'+n).classList.add('active');
+}
+
+document.getElementById('themeBtn').onclick = () => {
+  const r = document.documentElement;
+  const cur = r.getAttribute('data-theme');
+  r.setAttribute('data-theme', cur==='dark' ? 'light' : 'dark');
+};
+
+const portInfo = document.getElementById('portInfo');
+document.getElementById('connectBtn').onclick = async (e) => {
+  const btn = e.currentTarget;
+  if (!Transport) { alert('The flashing library did not load. Check your connection and reload.'); return; }
+  if (!('serial' in navigator)) { alert('This browser has no Web Serial support. Use Chrome or Edge on desktop.'); return; }
+  try {
+    btn.disabled = true; btn.textContent = 'Requesting permission…';
+    const port = await navigator.serial.requestPort();
+    state.port = port;
+    state.transport = new Transport(port, true);
+    state.loader = new ESPLoader({
+      transport: state.transport,
+      baudrate: 115200,
+      romBaudrate: 115200,
+      terminal: {
+        clean(){}, writeLine(s){ log(s); }, write(s){ log(s); }
+      }
+    });
+    btn.textContent = 'Reading chip…';
+    const chipName = await state.loader.main();
+    let mac = '—';
+    try { mac = state.loader.chip && state.loader.chip.macAddr ? await state.loader.chip.readMac(state.loader) : '—'; } catch(_){}
+    portInfo.classList.add('show');
+    portInfo.innerHTML = `<div><dt>Detected chip</dt><dd>${chipName || 'ESP32 series'}</dd></div><div><dt>Status</dt><dd>Connected</dd></div>`;
+    btn.textContent = 'Connected ✓'; 
+    unlock(4);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; btn.textContent = 'Connect via USB‑C';
+    if (err && err.name !== 'NotFoundError') alert('Could not connect: ' + (err.message || err));
+  }
+};
+
+const fileBox = document.getElementById('fileBox');
+const fileInput = document.getElementById('fileInput');
+fileBox.onclick = () => fileInput.click();
+fileInput.onchange = () => {
+  const f = fileInput.files[0];
+  if (!f) return;
+  state.file = f;
+  fileBox.classList.add('has-file');
+  fileBox.textContent = `${f.name} (${(f.size/1024).toFixed(0)} KB) — ready`;
+  unlock(5);
+};
+
+const logBox = document.getElementById('logBox');
+function log(line){
+  logBox.textContent += line + '\n';
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+document.getElementById('flashBtn').onclick = async (e) => {
+  const btn = e.currentTarget;
+  if (!state.loader || !state.file) { alert('Connect the board and choose a firmware file first.'); return; }
+  btn.disabled = true;
+  const wrap = document.getElementById('progressWrap');
+  wrap.classList.add('show');
+  const fill = document.getElementById('barFill');
+  const pct = document.getElementById('progressPct');
+  const stage = document.getElementById('progressStage');
+  try {
+    const buf = await state.file.arrayBuffer();
+    let binaryStr = '';
+    const bytes = new Uint8Array(buf);
+    const chunk = 0x8000;
+    for (let i=0;i<bytes.length;i+=chunk){
+      binaryStr += String.fromCharCode.apply(null, bytes.subarray(i, i+chunk));
+    }
+    stage.textContent = 'Writing firmware…';
+    await state.loader.writeFlash({
+      fileArray: [{ data: binaryStr, address: 0x0 }],
+      flashSize: 'keep',
+      eraseAll: false,
+      compress: true,
+      reportProgress: (fileIndex, written, total) => {
+        const p = Math.min(100, Math.round((written/total)*100));
+        fill.style.width = p + '%';
+        pct.textContent = p + '%';
+      },
+    });
+    stage.textContent = 'Resetting board…';
+    try { await state.loader.hardReset(); } catch(_){}
+    fill.style.width = '100%'; pct.textContent = '100%';
+    document.getElementById('donePanel').classList.add('show');
+    btn.textContent = 'Installed ✓';
+  } catch (err) {
+    console.error(err);
+    log('Error: ' + (err.message || err));
+    alert('Flashing failed: ' + (err.message || err));
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('resetBtn').onclick = () => location.reload();
+</script>
+</body>
+</html>
