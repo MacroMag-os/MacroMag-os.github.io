@@ -30,7 +30,7 @@
 - [How to download Macromag OS](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
 - [Redirecting to HS Platform...](https://macromag.org/hs-platform/index.html): Technical article and documentation for MacroMag OS.
 - [MacroMag Foundation – Official Issuer Directory](https://macromag.org/info.html): Technical article and documentation for MacroMag OS.
-- [MacroMag OS — Documentation & Overview](https://macromag.org/main.html): Technical article and documentation for MacroMag OS.
+- [MacroMag OS — README](https://macromag.org/main.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS Version 2.5v Released - MacroMag OS](https://macromag.org/news/version-2-5v.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS Version 3.0v with xfce interface Released - MacroMag OS](https://macromag.org/news/version-3.0-with-xfce.html): Technical article and documentation for MacroMag OS.
 - [OSHELL](https://macromag.org/oshell.html): Technical article and documentation for MacroMag OS.
