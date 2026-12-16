@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MacroMag OS — Documentation & Overview</title>
+  <title>MacroMag OS — README </title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     body {
@@ -128,11 +128,11 @@
   </nav>
 </header>
   <main class="container">
-    <div id="readme-content">Loading README.md from MacroMag-32...</div>
+    <div id="readme-content">Loading README.md from MacroMag-os...</div>
   </main>
 
   <script>
-    const readmeUrl = "https://raw.githubusercontent.com/MacroMag-os/MacroMag-32/main/README.md";
+    const readmeUrl = "https://raw.githubusercontent.com/MacroMag-os/MacroMag-os/main/README.md";
 
     fetch(readmeUrl)
       .then(response => {
@@ -142,7 +142,7 @@
       .then(markdown => {
         const fixedMarkdown = markdown.replace(
           /\]\((?!http)([^)]+)\)/g,
-          "](https://raw.githubusercontent.com/MacroMag-os/MacroMag-32/main/$1)"
+          "](https://raw.githubusercontent.com/MacroMag-os/MacroMag-os/main/$1)"
         );
         document.getElementById("readme-content").innerHTML = marked.parse(fixedMarkdown);
       })
