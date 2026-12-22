@@ -1,0 +1,1885 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a73e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MacroSearch" />
+  <title>New Tab - MacroSearch</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 120 155'%3E%3Cpath fill='%231a73e8' d='M39 6h10l11 26L71 6h10v44H72V21L60 46 48 21v29h-9V6zM14 50h25v86H27V72l33 54 33-54v64H81V50h25v98H93V88l-33 54-33-54v60H14V50z'/%3E%3C/svg%3E" />
+  <link id="manifestLink" rel="manifest" />
+  <style>
+    :root {
+      --bg-frame: #d3e3fd;
+      --bg-toolbar: #edf2fa;
+      --bg-tab-active: #edf2fa;
+      --bg-tab-hover: #c2d7fa;
+      --bg-omnibox: #ffffff;
+      --bg-page: #ffffff;
+      --bg-card: #f0f4f9;
+      --bg-card-hover: #e1e9f5;
+      --text-primary: #1f1f1f;
+      --text-secondary: #444746;
+      --border-color: #c7d5eb;
+      --accent-blue: #1a73e8;
+      --accent-blue-hover: #1557b0;
+      --accent-soft: #d3e3fd;
+      --shadow-menu: 0 4px 16px rgba(13, 42, 89, 0.16);
+    }
+
+    [data-theme="dark"] {
+      --bg-frame: #0b192c;
+      --bg-toolbar: #132743;
+      --bg-tab-active: #132743;
+      --bg-tab-hover: #1b365c;
+      --bg-omnibox: #091424;
+      --bg-page: #0f2038;
+      --bg-card: #162d4d;
+      --bg-card-hover: #1f3d66;
+      --text-primary: #e8f0fe;
+      --text-secondary: #a8c7fa;
+      --border-color: #244470;
+      --accent-blue: #4c8df6;
+      --accent-blue-hover: #6ea4fa;
+      --accent-soft: #1d3b66;
+      --shadow-menu: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-incognito="true"] {
+      --bg-frame: #050c17;
+      --bg-toolbar: #0a1729;
+      --bg-tab-active: #0a1729;
+      --bg-tab-hover: #122540;
+      --bg-omnibox: #040912;
+      --bg-page: #071120;
+      --bg-card: #0e1e36;
+      --bg-card-hover: #162c4d;
+      --text-primary: #dce8fc;
+      --text-secondary: #8ab4f8;
+      --border-color: #1c3559;
+      --accent-blue: #669df6;
+      --accent-blue-hover: #8ab4f8;
+      --accent-soft: #132847;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Tab Strip */
+    .tab-strip {
+      background: var(--bg-frame);
+      height: 40px;
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 8px 0 8px;
+      gap: 4px;
+    }
+
+    .os-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px 6px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: 0.2px;
+    }
+
+    .incognito-pill {
+      background: var(--accent-soft);
+      color: var(--accent-blue);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    [data-incognito="true"] .incognito-pill { display: flex; }
+
+    .tabs-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-container::-webkit-scrollbar { display: none; }
+
+    .tab {
+      height: 34px;
+      min-width: 140px;
+      max-width: 220px;
+      flex: 1;
+      background: transparent;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .tab:hover { background: var(--bg-tab-hover); }
+
+    .tab.active {
+      background: var(--bg-tab-active);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .tab-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-close {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-close:hover {
+      background: rgba(26, 115, 232, 0.18);
+      color: var(--text-primary);
+    }
+
+    .new-tab-btn {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 3px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .new-tab-btn:hover { background: var(--bg-tab-hover); }
+
+    /* Navigation Toolbar */
+    .toolbar {
+      background: var(--bg-toolbar);
+      height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: rgba(26, 115, 232, 0.14); }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .pill-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-omnibox);
+      color: var(--accent-blue);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .pill-btn:hover, .pill-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    /* Omnibox */
+    .omnibox {
+      flex: 1;
+      height: 34px;
+      background: var(--bg-omnibox);
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      padding: 0 8px 0 12px;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .omnibox:focus-within {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+
+    .omnibox-icon {
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+    }
+
+    .omnibox input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .omnibox-ai-chip {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-blue);
+      background: var(--accent-soft);
+      color: var(--accent-blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .omnibox-ai-chip:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .bookmark-star {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .bookmark-star.saved { color: var(--accent-blue); }
+
+    /* Bookmarks Bar */
+    .bookmarks-bar {
+      background: var(--bg-toolbar);
+      height: 32px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+
+    .bookmarks-bar.hidden { display: none; }
+
+    .bookmark-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bookmark-item:hover { background: rgba(26, 115, 232, 0.12); }
+
+    /* Three-Dot Menu */
+    .menu-wrapper { position: relative; }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 38px;
+      width: 280px;
+      background: var(--bg-omnibox);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow-menu);
+      padding: 6px 0;
+      z-index: 100;
+      display: none;
+    }
+
+    .dropdown-menu.open { display: block; }
+
+    .menu-item {
+      width: 100%;
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: var(--bg-card); }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 0;
+    }
+
+    .shortcut-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Workspace with Right Side Panel */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .main-split {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .viewport {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-page);
+      position: relative;
+    }
+
+    /* Chrome-style AI Side Panel */
+    .ai-side-panel {
+      width: 360px;
+      max-width: 90vw;
+      background: var(--bg-toolbar);
+      border-left: 1px solid var(--border-color);
+      display: none;
+      flex-direction: column;
+user-select: text;
+}
+.ai-side-panel.open { display: flex; }
+.side-panel-header {
+height: 42px;
+padding: 0 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+border-bottom: 1px solid var(--border-color);
+background: var(--bg-frame);
+}
+.side-panel-title {
+display: flex;
+align-items: center;
+gap: 7px;
+font-size: 13px;
+font-weight: 600;
+color: var(--accent-blue);
+}
+/* AI Chat Interface (Used in both Side Panel & Full Tab macro://ai) */
+.ai-chat-container {
+flex: 1;
+display: flex;
+flex-direction: column;
+height: 100%;
+overflow: hidden;
+user-select: text;
+}
+.ai-messages {
+flex: 1;
+overflow-y: auto;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.ai-msg {
+max-width: 88%;
+padding: 10px 14px;
+border-radius: 14px;
+font-size: 13.5px;
+line-height: 1.5;
+white-space: pre-wrap;
+word-break: break-word;
+}
+.ai-msg.user {
+align-self: flex-end;
+background: var(--accent-blue);
+color: #ffffff;
+border-bottom-right-radius: 4px;
+}
+.ai-msg.bot {
+align-self: flex-start;
+background: var(--bg-card);
+color: var(--text-primary);
+border: 1px solid var(--border-color);
+border-bottom-left-radius: 4px;
+}
+.ai-msg.bot code {
+background: var(--bg-omnibox);
+padding: 2px 5px;
+border-radius: 4px;
+font-family: 'Consolas', monospace;
+font-size: 12px;
+color: var(--accent-blue);
+}
+.ai-suggestions {
+display: flex;
+gap: 6px;
+flex-wrap: wrap;
+padding: 0 16px 10px;
+}
+.ai-chip-btn {
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+color: var(--text-primary);
+font-size: 11.5px;
+padding: 5px 10px;
+border-radius: 999px;
+cursor: pointer;
+}
+.ai-chip-btn:hover {
+border-color: var(--accent-blue);
+color: var(--accent-blue);
+}
+.ai-input-bar {
+padding: 10px 14px;
+background: var(--bg-toolbar);
+border-top: 1px solid var(--border-color);
+display: flex;
+gap: 8px;
+align-items: center;
+}
+.ai-input-bar input {
+flex: 1;
+height: 36px;
+border-radius: 999px;
+padding: 0 14px;
+border: 1px solid var(--border-color);
+background: var(--bg-omnibox);
+color: var(--text-primary);
+font-size: 13px;
+outline: none;
+}
+.ai-input-bar input:focus { border-color: var(--accent-blue); }
+/* DevTools Drawer */
+.devtools-drawer {
+height: 220px;
+background: var(--bg-toolbar);
+border-top: 2px solid var(--accent-blue);
+display: none;
+flex-direction: column;
+user-select: text;
+}
+.devtools-drawer.open { display: flex; }
+.devtools-header {
+height: 32px;
+background: var(--bg-frame);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 10px;
+border-bottom: 1px solid var(--border-color);
+}
+.devtools-tabs {
+display: flex;
+gap: 4px;
+height: 100%;
+}
+.dt-tab {
+background: transparent;
+border: none;
+border-bottom: 2px solid transparent;
+color: var(--text-secondary);
+font-size: 12px;
+font-weight: 500;
+padding: 0 10px;
+cursor: pointer;
+}
+.dt-tab.active {
+color: var(--accent-blue);
+border-bottom-color: var(--accent-blue);
+}
+.devtools-body {
+flex: 1;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+font-family: 'Consolas', 'Courier New', monospace;
+font-size: 12.5px;
+}
+.console-output {
+flex: 1;
+overflow-y: auto;
+padding: 8px 12px;
+background: var(--bg-omnibox);
+}
+.console-line {
+padding: 3px 0;
+border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+white-space: pre-wrap;
+word-break: break-all;
+}
+.console-line.err { color: #d93025; }
+.console-line.res { color: var(--accent-blue); }
+.console-input-row {
+display: flex;
+align-items: center;
+padding: 6px 12px;
+background: var(--bg-omnibox);
+border-top: 1px solid var(--border-color);
+gap: 8px;
+}
+.console-input-row input {
+flex: 1;
+border: none;
+background: transparent;
+color: var(--text-primary);
+font-family: 'Consolas', 'Courier New', monospace;
+font-size: 12.5px;
+outline: none;
+}
+/* New Tab Page + Custom Wallpaper Support */
+.ntp-wrapper {
+min-height: 100%;
+width: 100%;
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+display: flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+}
+.ntp-wrapper.has-wallpaper::before {
+content: '';
+position: absolute;
+inset: 0;
+background: rgba(9, 20, 36, 0.35);
+pointer-events: none;
+}
+.ntp-container {
+max-width: 680px;
+width: 100%;
+margin: 0 auto;
+padding: 52px 20px 40px;
+display: flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+z-index: 1;
+}
+.brand-header {
+display: flex;
+flex-direction: column;
+align-items: center;
+margin-bottom: 24px;
+gap: 10px;
+}
+.brand-title {
+font-size: 38px;
+font-weight: 700;
+letter-spacing: -0.5px;
+color: var(--accent-blue);
+}
+.brand-title span {
+font-weight: 400;
+color: var(--text-primary);
+}
+.has-wallpaper .brand-title {
+color: #ffffff;
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.has-wallpaper .brand-title span { color: #d3e3fd; }
+.has-wallpaper .shortcut-label {
+color: #ffffff;
+text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.has-wallpaper .shortcut-tile:hover { background: rgba(255, 255, 255, 0.16); }
+.incognito-banner {
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+border-radius: 12px;
+padding: 16px 20px;
+max-width: 580px;
+margin-bottom: 24px;
+font-size: 13px;
+color: var(--text-secondary);
+line-height: 1.5;
+}
+.incognito-banner strong {
+color: var(--text-primary);
+display: block;
+margin-bottom: 4px;
+font-size: 14px;
+}
+.ntp-search-box {
+width: 100%;
+max-width: 580px;
+height: 48px;
+background: var(--bg-omnibox);
+border: 1px solid var(--border-color);
+border-radius: 999px;
+display: flex;
+align-items: center;
+padding: 0 10px 0 18px;
+gap: 10px;
+box-shadow: 0 2px 10px rgba(13, 42, 89, 0.14);
+margin-bottom: 30px;
+}
+.ntp-search-box:focus-within {
+border-color: var(--accent-blue);
+box-shadow: 0 3px 14px rgba(26, 115, 232, 0.25);
+}
+.ntp-search-box input {
+flex: 1;
+border: none;
+background: transparent;
+color: var(--text-primary);
+font-size: 15px;
+outline: none;
+}
+.ntp-ai-btn {
+height: 32px;
+padding: 0 14px;
+border-radius: 999px;
+border: 1px solid var(--accent-blue);
+background: var(--accent-soft);
+color: var(--accent-blue);
+font-size: 12.5px;
+font-weight: 600;
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 5px;
+}
+.ntp-ai-btn:hover {
+background: var(--accent-blue);
+color: #ffffff;
+}
+.shortcuts-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 12px;
+width: 100%;
+max-width: 480px;
+}
+.shortcut-tile {
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 14px 8px;
+border-radius: 12px;
+cursor: pointer;
+gap: 10px;
+transition: background 0.15s;
+}
+.shortcut-tile:hover { background: var(--bg-card); }
+.shortcut-icon {
+width: 46px;
+height: 46px;
+border-radius: 50%;
+background: var(--accent-soft);
+color: var(--accent-blue);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 17px;
+}
+.shortcut-label {
+font-size: 12px;
+color: var(--text-primary);
+text-align: center;
+max-width: 90px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.customize-ntp-btn {
+position: fixed;
+right: 18px;
+bottom: 18px;
+background: var(--bg-omnibox);
+color: var(--accent-blue);
+border: 1px solid var(--border-color);
+border-radius: 999px;
+padding: 7px 14px;
+font-size: 12px;
+font-weight: 500;
+cursor: pointer;
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+z-index: 5;
+}
+.customize-ntp-btn:hover { background: var(--bg-card); }
+/* Internal Pages */
+.internal-page {
+max-width: 780px;
+margin: 0 auto;
+padding: 36px 24px;
+user-select: text;
+}
+.internal-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+padding-bottom: 16px;
+border-bottom: 1px solid var(--border-color);
+margin-bottom: 24px;
+}
+.internal-header-left {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.internal-header h1 {
+font-size: 22px;
+font-weight: 600;
+}
+.settings-card {
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+border-radius: 12px;
+padding: 18px 20px;
+margin-bottom: 16px;
+}
+.setting-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px 0;
+gap: 16px;
+}
+.setting-row:not(:last-child) { border-bottom: 1px solid var(--border-color); }
+.setting-desc {
+font-size: 12.5px;
+color: var(--text-secondary);
+margin-top: 3px;
+}
+.wallpaper-presets {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 10px;
+margin-top: 12px;
+}
+.wp-swatch {
+height: 54px;
+border-radius: 8px;
+border: 2px solid var(--border-color);
+cursor: pointer;
+display: flex;
+align-items: flex-end;
+padding: 6px;
+font-size: 11px;
+font-weight: 600;
+}
+.wp-swatch.active {
+border-color: var(--accent-blue);
+box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.25);
+}
+select, input[type="text"], input[type="password"] {
+padding: 7px 12px;
+border-radius: 8px;
+font-size: 13px;
+background: var(--bg-omnibox);
+color: var(--text-primary);
+border: 1px solid var(--border-color);
+outline: none;
+}
+select:focus, input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent-blue); }
+.btn-primary, .btn-secondary, .btn-danger {
+padding: 7px 14px;
+border-radius: 8px;
+font-size: 13px;
+cursor: pointer;
+border: none;
+}
+.btn-primary {
+background: var(--accent-blue);
+color: #ffffff;
+font-weight: 500;
+}
+.btn-primary:hover { background: var(--accent-blue-hover); }
+.btn-secondary {
+background: transparent;
+color: var(--accent-blue);
+border: 1px solid var(--accent-blue);
+}
+.btn-secondary:hover { background: rgba(26, 115, 232, 0.1); }
+.btn-danger {
+background: transparent;
+color: #d93025;
+border: 1px solid #d93025;
+}
+/* Web Frame */
+.web-frame-wrap {
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+}
+.web-notice {
+background: var(--accent-soft);
+color: var(--text-primary);
+padding: 8px 16px;
+font-size: 12.5px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid var(--border-color);
+}
+iframe {
+flex: 1;
+width: 100%;
+border: none;
+background: #ffffff;
+}
+.list-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 12px;
+border-radius: 8px;
+gap: 12px;
+}
+.list-item:not(:last-child) { border-bottom: 1px solid var(--border-color); }
+.list-item:hover { background: var(--bg-card-hover); }
+.form-inline {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 16px;
+}
+.form-inline input {
+flex: 1;
+min-width: 150px;
+}
+
+
+MacroMag OS
+
+
++
+🕶 Incognito
+←
+→
+↻
+⌂
+✨ AI Mode
+☆
+✨ MacroAI
+⬇ Install
+⇩
+</>
+⋮
+
+
+New tabCtrl+T
+
+
+✨ New AI Mode tabCtrl+Shift+A
+
+
+New Incognito tabCtrl+Shift+N
+
+
+
+Install MacroSearch App...PC / Pi
+
+
+
+HistoryCtrl+H
+
+
+DownloadsCtrl+J
+
+
+Bookmark managerCtrl+Shift+O
+
+
+Password Manager
+
+
+Hide bookmarks bar
+
+
+
+Developer toolsF12
+
+
+Settings & AI Config
+
+
+
+✨ MacroAI Assistant
+
+
+↗
+🗑
+×
+
+
+
+
+Console
+MacroMag OS Info
+Local Storage
+
+
+🚫
+×
+
+
+
+
+// ==========================================
+// 1. PWA MANIFEST & SERVICE WORKER (PC & PI)
+// ==========================================
+let deferredInstallPrompt = null;
+(function setupPWA() {
+const iconSvg = <svg xmlns='http://w3.org' viewBox='0 0 120 155'><rect width='120' height='155' rx='24' fill='#1a73e8'/><path fill='#ffffff' d='M39 14h10l11 26 11-26h10v44h-9V29L60 54 48 29v29h-9V14zM14 58h25v82H27V80l33 50 33-50v60H81V58h25v98H93V92l-33 50-33-50v56H14V58z'/></svg>;
+const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+const manifest = {
+name: 'MacroSearch for MacroMag OS',
+short_name: 'MacroSearch',
+description: 'Fast blue web search & AI browser shell for MacroMag OS (PC & Raspberry Pi)',
+start_url: window.location.href,
+display: 'standalone',
+background_color: '#0f2038',
+theme_color: '#1a73e8',
+icons: [
+{ src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+{ src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+]
+};
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+const swCode = const CACHE_NAME = 'macrosearch-v4'; self.addEventListener('install', e => { self.skipWaiting(); }); self.addEventListener('activate', e => { e.waitUntil(clients.claim()); }); self.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });;
+const swBlob = new Blob([swCode], { type: 'application/javascript' });
+navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+}
+})();
+window.addEventListener('beforeinstallprompt', (e) => {
+e.preventDefault();
+deferredInstallPrompt = e;
+});
+function installMacroApp() {
+if (deferredInstallPrompt) {
+deferredInstallPrompt.prompt();
+deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+} else {
+navigateCurrent('macro://install');
+}
+}
+// ==========================================
+// 2. LOGO, WALLPAPERS & CORE STATE
+// ==========================================
+function getLogoSvg(width = 76, height = 98, customColor = null) {
+const fill = customColor || 'var(--accent-blue)';
+return <svg width="${width}" height="${height}" viewBox="0 0 120 155" fill="${fill}" xmlns="http://w3.org"> <path d="M39 6h10l11 26L71 6h10v44H72V21L60 46 48 21v29h-9V6zM14 50h25v86H27V72l33 54 33-54v64H81V50h25v98H93V88l-33 54-33-54v60H14V50z"/> </svg>;
+}
+const WALLPAPER_PRESETS = {
+none: { label: 'Default Theme', css: '', isImage: false },
+sky: { label: 'MacroMag Sky', css: 'linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%)', isImage: true },
+ocean: { label: 'Deep Ocean', css: 'radial-gradient(circle at top right, #2563eb, #091424 75%)', isImage: true },
+grid: { label: 'Blue Blueprint', css: 'linear-gradient(135deg, #0f2038 0%, #1d4ed8 100%)', isImage: true }
+};
+const SEARCH_ENGINES = {
+wikipedia: { name: 'Wikipedia', url: 'wikipedia.org' },
+duckduckgo: { name: 'DuckDuckGo', url: 'duckduckgo.com' },
+google: { name: 'Google', url: 'google.com' },
+bing: { name: 'Bing', url: 'bing.com' }
+};
+let settings = JSON.parse(localStorage.getItem('macro_settings')) || {
+engine: 'wikipedia',
+theme: 'light',
+showBookmarks: true,
+openExternal: false,
+wallpaperPreset: 'none',
+customWallpaperUrl: '',
+aiProvider: 'builtin', // 'builtin' | 'openai_compatible' | 'perplexity_web'
+aiApiEndpoint: 'openai.com',
+aiApiKey: '',
+aiModel: 'gpt-4o-mini'
+};
+let bookmarks = JSON.parse(localStorage.getItem('macro_bookmarks')) || [
+{ title: 'AI Mode', url: 'macro://ai' },
+{ title: 'Wikipedia', url: 'wikipedia.org' },
+{ title: 'Raspberry Pi', url: 'raspberrypi.com' },
+{ title: 'Install App', url: 'macro://install' },
+{ title: 'Bookmarks', url: 'macro://bookmarks' },
+{ title: 'Settings', url: 'macro://settings' }
+];
+let historyLog = JSON.parse(localStorage.getItem('macro_history')) || [];
+let downloadsLog = JSON.parse(localStorage.getItem('macro_downloads')) || [
+{ name: 'MacroMag-OS-v2.4-arm64.img.xz', size: '1.42 GB', date: 'Today, 16:40', status: 'Completed' },
+{ name: 'MacroMag-Desktop-x64.iso', size: '2.10 GB', date: 'Yesterday', status: 'Completed' }
+];
+let savedPasswords = JSON.parse(localStorage.getItem('macro_passwords')) || [
+{ site: 'macromag.local', username: 'admin', password: 'MacroPassword2026!' }
+];
+let aiMessages = [
+{
+role: 'bot',
+text: 'Hi! I am MacroAI for MacroMag OS.\nAsk me anything about Raspberry Pi 3B, Linux commands, math, or connect your own OpenAI / Ollama API key in Settings.'
+}
+];
+let tabs = [];
+let activeTabId = null;
+let tabCounter = 1;
+let currentDevTab = 'console';
+let consoleEntries = [
+{ type: 'info', text: 'MacroSearch + MacroAI initialized on MacroMag OS.' }
+];
+function saveState() {
+try {
+localStorage.setItem('macro_settings', JSON.stringify(settings));
+localStorage.setItem('macro_bookmarks', JSON.stringify(bookmarks));
+localStorage.setItem('macro_history', JSON.stringify(historyLog.slice(0, 60)));
+localStorage.setItem('macro_downloads', JSON.stringify(downloadsLog));
+localStorage.setItem('macro_passwords', JSON.stringify(savedPasswords));
+} catch (e) {
+alert('Storage limit reached (try a smaller wallpaper image).');
+}
+}
+// ==========================================
+// 3. MACRO AI ENGINE (BUILTIN + API + WEB)
+// ==========================================
+function generateLocalAiReply(promptText) {
+const q = promptText.trim();
+const lower = q.toLowerCase();
+// Safe math evaluation
+if (/^[0-9+-*/().\s^%]+$/.test(q) && /[0-9]/.test(q)) {
+try {
+const expr = q.replace(/^/g, '**');
+const res = Function('"use strict"; return (' + expr + ')')();
+if (typeof res === 'number' && !isNaN(res)) {
+return Result: ${res};
+}
+} catch {}
+}
+if (lower.includes('raspberry') || lower.includes('pi 3b') || lower.includes('autostart') || lower.includes('kiosk')) {
+return Raspberry Pi 3B / MacroMag OS Tip:\n• To launch MacroSearch fullscreen on boot:\n  chromium-browser --app="https://your-site.com" --start-maximized\n• Check CPU temp: vcgencmd measure_temp\n• Update system: sudo apt update && sudo apt upgrade -y;
+}
+if (lower.includes('shortcut') || lower.includes('skrót') || lower.includes('help') || lower.includes('pomoc')) {
+return MacroSearch Keyboard Shortcuts:\n• Ctrl + T — New Tab\n• Ctrl + Shift + A — Open AI Mode Tab\n• Ctrl + Shift + N — Incognito Mode\n• Ctrl + H — Browsing History\n• Ctrl + J — Downloads\n• Ctrl + Shift + O — Bookmark Manager\n• F12 — MacroDevTools Console;
+}
+if (lower.includes('time') || lower.includes('date') || lower.includes('godzina') || lower.includes('czas')) {
+return Current MacroMag OS system time: ${new Date().toLocaleString()};
+}
+if (lower.includes('api') || lower.includes('openai') || lower.includes('ollama') || lower.includes('gemini')) {
+return To enable live LLM responses:\n1. Open Settings (macro://settings)\n2. Under "MacroAI Mode", select "OpenAI / Ollama / Compatible API"\n3. Paste your API key (or local Ollama URL http://localhost:11434/v1/chat/completions) and click Save.;
+}
+return MacroAI (Built-in Mode) received: "${q}"\n\n• You can search the web directly for this topic by clicking "Search Web" below, or connect an external AI API key in macro://settings for full generative answers.;
+}
+async function sendAiPrompt(rawPrompt, mountTarget = 'both') {
+const text = rawPrompt.trim();
+if (!text) return;
+if (settings.aiProvider === 'perplexity_web') {
+window.open('perplexity.ai' + encodeURIComponent(text), '_blank');
+return;
+}
+aiMessages.push({ role: 'user', text });
+renderAiContainers();
+if (settings.aiProvider === 'openai_compatible' && (settings.aiApiKey || settings.aiApiEndpoint.includes('localhost'))) {
+aiMessages.push({ role: 'bot', text: 'Thinking...' });
+renderAiContainers();
+try {
+const headers = { 'Content-Type': 'application/json' };
+if (settings.aiApiKey) headers['Authorization'] = Bearer ${settings.aiApiKey};
+const response = await fetch(settings.aiApiEndpoint, {
+method: 'POST',
+headers,
+body: JSON.stringify({
+model: settings.aiModel || 'gpt-4o-mini',
+messages: [
+{ role: 'system', content: 'You are MacroAI, a helpful, concise assistant built into the MacroSearch browser for MacroMag OS.' },
+...aiMessages.slice(-8, -1).map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.text }))
+]
+})
+});
+const data = await response.json();
+const reply = data?.choices?.[0]?.message?.content || data?.error?.message || 'No response from API.';
+aiMessages[aiMessages.length - 1] = { role: 'bot', text: reply };
+} catch (err) {
+aiMessages[aiMessages.length - 1] = {
+role: 'bot',
+text: API Connection Error: ${err.message}\n\nFallback response:\n${generateLocalAiReply(text)}
+};
+}
+} else {
+aiMessages.push({ role: 'bot', text: generateLocalAiReply(text) });
+}
+renderAiContainers();
+}
+function clearAiChat() {
+aiMessages = [{ role: 'bot', text: 'Conversation cleared. How can MacroAI help you?' }];
+renderAiContainers();
+}
+function buildAiChatHtml(inputId) {
+const lastUserMsg = [...aiMessages].reverse().find(m => m.role === 'user');
+return <div class="ai-messages" id="msgs_${inputId}"> ${aiMessages.map(m =>${escapeHtml(m.text)}).join('')} </div> <div class="ai-suggestions"> <button class="ai-chip-btn" onclick="sendAiPrompt('Raspberry Pi 3B autostart command')">Pi 3B Autostart</button> <button class="ai-chip-btn" onclick="sendAiPrompt('Show keyboard shortcuts')">Shortcuts</button> ${lastUserMsg ? 🔍 Search Web for "${escapeHtml(lastUserMsg.text.slice(0, 18))}": ''} </div> <div class="ai-input-bar"> <input type="text" id="${inputId}" placeholder="Ask MacroAI anything..." autocomplete="off" /> <button class="btn-primary" style="border-radius:999px; padding:7px 14px;" onclick="handleAiInputSend('${inputId}')">Send</button> </div>;
+}
+function handleAiInputSend(inputId) {
+const inp = document.getElementById(inputId);
+if (!inp || !inp.value.trim()) return;
+const val = inp.value;
+inp.value = '';
+sendAiPrompt(val);
+}
+function bindAiInputEnter(inputId) {
+const inp = document.getElementById(inputId);
+if (!inp) return;
+inp.addEventListener('keydown', e => {
+if (e.key === 'Enter') handleAiInputSend(inputId);
+});
+const msgBox = document.getElementById('msgs_' + inputId);
+if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+}
+function renderAiContainers() {
+// Side panel mount
+const sideMount = document.getElementById('sideAiMount');
+if (sideMount) {
+sideMount.innerHTML = buildAiChatHtml('sideAiInput');
+bindAiInputEnter('sideAiInput');
+}
+// Full tab mount if active
+if (getCurrentUrl() === 'macro://ai') {
+const fullMount = document.getElementById('fullAiMount');
+if (fullMount) {
+fullMount.innerHTML = buildAiChatHtml('fullAiInput');
+bindAiInputEnter('fullAiInput');
+}
+}
+}
+function toggleAiSidePanel() {
+const panel = document.getElementById('aiSidePanel');
+const btn = document.getElementById('sidePanelToggleBtn');
+panel.classList.toggle('open');
+btn.classList.toggle('active', panel.classList.contains('open'));
+if (panel.classList.contains('open')) {
+renderAiContainers();
+const inp = document.getElementById('sideAiInput');
+if (inp) inp.focus();
+}
+}
+function triggerAiModeFromQuery(queryText) {
+const q = queryText.trim();
+if (getCurrentUrl() === 'macro://ai') {
+if (q) sendAiPrompt(q);
+} else {
+navigateCurrent('macro://ai');
+if (q) sendAiPrompt(q);
+}
+}
+// ==========================================
+// 4. BROWSER CORE & NAVIGATION
+// ==========================================
+function applyTheme() {
+const activeTab = getActiveTab();
+const isIncognito = activeTab ? activeTab.incognito : false;
+document.documentElement.setAttribute('data-theme', settings.theme);
+document.documentElement.setAttribute('data-incognito', isIncognito ? 'true' : 'false');
+const bar = document.getElementById('bookmarksBar');
+const label = document.getElementById('toggleBookmarksLabel');
+if (settings.showBookmarks) {
+bar.classList.remove('hidden');
+label.textContent = 'Hide bookmarks bar';
+} else {
+bar.classList.add('hidden');
+label.textContent = 'Show bookmarks bar';
+}
+}
+function createTab(url = 'macro://newtab', incognito = false) {
+const id = 'tab_' + (tabCounter++);
+const tab = {
+id,
+title: getTitleForUrl(url, incognito),
+incognito,
+history: [url],
+historyIndex: 0
+};
+tabs.push(tab);
+switchTab(id);
+}
+function closeTab(id, event) {
+if (event) event.stopPropagation();
+if (tabs.length === 1) {
+navigateCurrent('macro://newtab');
+return;
+}
+const idx = tabs.findIndex(t => t.id === id);
+tabs.splice(idx, 1);
+if (activeTabId === id) {
+const nextTab = tabs[Math.max(0, idx - 1)];
+switchTab(nextTab.id);
+} else {
+renderTabs();
+}
+}
+function switchTab(id) {
+activeTabId = id;
+renderAll();
+}
+function getActiveTab() {
+return tabs.find(t => t.id === activeTabId);
+}
+function getCurrentUrl(tab = getActiveTab()) {
+return tab.history[tab.historyIndex];
+}
+function resolveInput(raw) {
+const input = raw.trim();
+if (!input) return 'macro://newtab';
+if (input.startsWith('macro://')) return input;
+if (/^https?:///i.test(input)) return input;
+if (/^[a-zA-Z0-9-]+.[a-zA-Z]{2,}(/.*)?$/.test(input)) {
+return 'https://' + input;
+}
+const engine = SEARCH_ENGINES[settings.engine] || SEARCH_ENGINES.wikipedia;
+return engine.url + encodeURIComponent(input);
+}
+function getTitleForUrl(url, isIncognito = false) {
+if (url === 'macro://newtab') return isIncognito ? 'Incognito Tab' : 'New Tab';
+if (url === 'macro://ai') return 'AI Mode - MacroSearch';
+if (url === 'macro://settings') return 'Settings - MacroSearch';
+if (url === 'macro://history') return 'History - MacroSearch';
+if (url === 'macro://downloads') return 'Downloads - MacroSearch';
+if (url === 'macro://passwords') return 'Password Manager - MacroSearch';
+if (url === 'macro://bookmarks') return 'Bookmarks - MacroSearch';
+if (url === 'macro://install') return 'Install MacroSearch';
+try {
+const u = new URL(url);
+const q = u.searchParams.get('q') || u.searchParams.get('search');
+if (q) return ${q} - MacroSearch;
+return u.hostname.replace(/^www./, '');
+} catch {
+return url;
+}
+}
+function navigateCurrent(rawInput) {
+const tab = getActiveTab();
+const targetUrl = resolveInput(rawInput);
+if (settings.openExternal && targetUrl.startsWith('http')) {
+window.open(targetUrl, '_blank');
+return;
+}
+tab.history = tab.history.slice(0, tab.historyIndex + 1);
+tab.history.push(targetUrl);
+tab.historyIndex++;
+tab.title = getTitleForUrl(targetUrl, tab.incognito);
+if (!tab.incognito && !targetUrl.startsWith('macro://')) {
+historyLog.unshift({
+title: tab.title,
+url: targetUrl,
+time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+});
+saveState();
+}
+consoleEntries.push({ type: 'info', text: [Navigate] ${targetUrl} });
+if (document.getElementById('devtoolsDrawer').classList.contains('open')) {
+renderDevToolsBody();
+}
+renderAll();
+}
+function renderTabs() {
+const container = document.getElementById('tabsContainer');
+container.innerHTML = '';
+tabs.forEach(tab => {
+const el = document.createElement('div');
+el.className = 'tab' + (tab.id === activeTabId ? ' active' : '');
+el.onclick = () => switchTab(tab.id);
+const iconHtml = tab.incognito
+? <span style="font-size:13px;">&#128374;</span>
+: getLogoSvg(13, 17);
+el.innerHTML = ${iconHtml} <span class="tab-title">${escapeHtml(tab.title)}</span> <button class="tab-close" title="Close">&times;</button>;
+el.querySelector('.tab-close').onclick = (e) => closeTab(tab.id, e);
+container.appendChild(el);
+});
+}
+function renderBookmarks() {
+const bar = document.getElementById('bookmarksBar');
+bar.innerHTML = '';
+bookmarks.forEach(bm => {
+const btn = document.createElement('button');
+btn.className = 'bookmark-item';
+btn.innerHTML = <span>&#9733;</span><span>${escapeHtml(bm.title)}</span>;
+btn.onclick = () => navigateCurrent(bm.url);
+bar.appendChild(btn);
+});
+}
+function updateToolbar() {
+const tab = getActiveTab();
+const url = getCurrentUrl(tab);
+const omnibox = document.getElementById('omniboxInput');
+omnibox.value = url === 'macro://newtab' ? '' : url;
+document.getElementById('backBtn').disabled = tab.historyIndex <= 0;
+document.getElementById('forwardBtn').disabled = tab.historyIndex >= tab.history.length - 1;
+const isBookmarked = bookmarks.some(b => b.url === url);
+const starBtn = document.getElementById('bookmarkBtn');
+starBtn.innerHTML = isBookmarked ? '★' : '☆';
+starBtn.classList.toggle('saved', isBookmarked);
+document.title = tab.title;
+}
+function triggerDemoDownload() {
+const fileName = MacroMag-Diagnostic-${Math.floor(1000 + Math.random() * 9000)}.txt;
+const content = MacroMag OS Diagnostic Report\nGenerated by MacroSearch\nPlatform: ${navigator.platform}\nDate: ${new Date().toISOString()};
+const blob = new Blob([content], { type: 'text/plain' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = fileName;
+a.click();
+downloadsLog.unshift({
+name: fileName,
+size: '1.2 KB',
+date: 'Just now',
+status: 'Completed'
+});
+saveState();
+if (getCurrentUrl() === 'macro://downloads') renderViewport();
+}
+function getNtpBackgroundStyle() {
+if (settings.customWallpaperUrl) {
+return { style: background-image: url('${settings.customWallpaperUrl.replace(/'/g, "\\'")}');, hasWp: true };
+}
+const preset = WALLPAPER_PRESETS[settings.wallpaperPreset];
+if (preset && preset.css) {
+return { style: background: ${preset.css};, hasWp: true };
+}
+return { style: '', hasWp: false };
+}
+function renderViewport() {
+const viewport = document.getElementById('viewport');
+const tab = getActiveTab();
+const url = getCurrentUrl(tab);
+// 1. NEW TAB PAGE
+if (url === 'macro://newtab') {
+const engineName = SEARCH_ENGINES[settings.engine].name;
+const wp = tab.incognito ? { style: '', hasWp: false } : getNtpBackgroundStyle();
+const logoColor = wp.hasWp ? '#ffffff' : null;
+viewport.innerHTML = <div class="ntp-wrapper ${wp.hasWp ? 'has-wallpaper' : ''}" style="${wp.style}"> <div class="ntp-container"> <div class="brand-header"> ${getLogoSvg(78, 100, logoColor)} <div class="brand-title">Macro<span>Search</span></div> </div> ${tab.incognito ?
+
+You've gone Incognito in MacroSearch
+Pages you view in this tab won't stick around in your MacroSearch history or search logs after you close it.
+
+: ''} <div class="ntp-search-box"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2.2"> <circle cx="11" cy="11" r="7"></circle> <line x1="20" y1="20" x2="16.2" y2="16.2"></line> </svg> <input type="text" id="ntpInput" placeholder="Search ${engineName} or ask MacroAI..." autofocus /> <button class="ntp-ai-btn" id="ntpAiBtn" title="Ask in AI Mode">&#10024; AI Mode</button> </div> <div class="shortcuts-grid"> ${bookmarks.slice(0, 8).map(bm =>
+
+${escapeHtml(bm.title.charAt(0).toUpperCase())}
+${escapeHtml(bm.title)}
+
+).join('')} </div> </div> ${!tab.incognito ? ✎ Customize wallpaper: ''} </div>;
+const ntpInput = document.getElementById('ntpInput');
+ntpInput.addEventListener('keydown', e => {
+if (e.key === 'Enter') navigateCurrent(ntpInput.value);
+});
+document.getElementById('ntpAiBtn').onclick = () => {
+triggerAiModeFromQuery(ntpInput.value);
+};
+return;
+}
+// 2. FULL TAB AI MODE (macro://ai)
+if (url === 'macro://ai') {
+viewport.innerHTML = <div style="max-width: 800px; margin: 0 auto; height: 100%; display: flex; flex-direction: column;"> <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;"> <div style="display:flex; align-items:center; gap:10px;"> ${getLogoSvg(24, 31)} <div> <div style="font-weight:700; font-size:16px; color:var(--accent-blue);">&#10024; MacroSearch AI Mode</div> <div style="font-size:11.5px; color:var(--text-secondary);">Engine: ${settings.aiProvider === 'builtin' ? 'MacroAI Built-in (Offline Ready)' : settings.aiProvider === 'openai_compatible' ? escapeHtml(settings.aiModel) : 'Perplexity Web Search'}</div> </div> </div> <div style="display:flex; gap:8px;"> <button class="btn-secondary" onclick="navigateCurrent('macro://settings')">AI Settings</button> <button class="btn-secondary" onclick="clearAiChat()">New Chat</button> </div> </div> <div class="ai-chat-container" id="fullAiMount"></div> </div>;
+renderAiContainers();
+const inp = document.getElementById('fullAiInput');
+if (inp) inp.focus();
+return;
+}
+// 3. INSTALL GUIDE (PC & RASPBERRY PI 3B)
+if (url === 'macro://install') {
+viewport.innerHTML = `
+
+
+
+${getLogoSvg(28, 36)}
+Install MacroSearch on PC & Raspberry Pi 3B
+
+Launch PWA Installer
+1. Windows / Linux PC / macOS (Chrome, Edge, Brave)
+1. Host this index.html file on your website (HTTPS) or open it via http://localhost.
+2. Click Install in the MacroSearch toolbar (or click the Install icon in the browser's right address bar).
+3. MacroSearch will appear as a native window with its blue MM icon in your Start Menu / Applications launcher.
+2. Raspberry Pi 3B / 4 / 5 (MacroMag OS / Raspberry Pi OS)
+Open your hosted page in Chromium on Raspberry Pi → click menu (⋮) → Save and share → Install MacroSearch.
+
+
+Run this command in your Raspberry Pi terminal to launch MacroSearch fullscreen on boot without browser bars:
+chromium-browser --app="https://your-site.com" --start-maximized
+
+
+`;
+return;
+}
+// 4. BOOKMARK MANAGER PAGE
+if (url === 'macro://bookmarks') {
+viewport.innerHTML = <div class="internal-page"> <div class="internal-header"> <div class="internal-header-left"> ${getLogoSvg(28, 36)} <h1>Bookmark &amp; Shortcut Manager</h1> </div> </div> <div class="settings-card"> <div style="font-weight:600; font-size:14px; margin-bottom:10px;">Add new bookmark / home shortcut</div> <div class="form-inline"> <input type="text" id="bmTitleInput" placeholder="Title (e.g. Raspberry Pi Docs)" /> <input type="text" id="bmUrlInput" placeholder="URL (e.g. https://raspberrypi.com)" /> <button class="btn-primary" id="addBmBtn">Add</button> </div> </div> <div class="settings-card"> ${bookmarks.length === 0 ? '<p style="color: var(--text-secondary); font-size: 13px;">No bookmarks saved.</p>' : bookmarks.map((bm, idx) =>
+
+
+${escapeHtml(bm.title)}
+${escapeHtml(bm.url)}
+
+
+Open
+Edit
+Delete
+
+
+).join('') } </div> </div> ;
+document.getElementById('addBmBtn').onclick = () => {
+const title = document.getElementById('bmTitleInput').value.trim();
+const rawUrl = document.getElementById('bmUrlInput').value.trim();
+if (!title || !rawUrl) return;
+bookmarks.push({ title, url: resolveInput(rawUrl) });
+saveState();
+renderBookmarks();
+renderViewport();
+};
+return;
+}
+// 5. SETTINGS PAGE (INCLUDING AI MODE & WALLPAPER)
+if (url === 'macro://settings') {
+viewport.innerHTML = `
+
+
+
+${getLogoSvg(28, 36)}
+MacroSearch Settings
+
+✨ MacroAI Mode Configuration
+
+
+AI Engine Provider
+Choose built-in offline assistant, external AI web search, or custom LLM API (OpenAI / Ollama)
+
+
+<option value="builtin" ${settings.aiProvider === 'builtin' ? 'selected' : ''}>Built-in MacroAI (Offline Ready)
+<option value="openai_compatible" ${settings.aiProvider === 'openai_compatible' ? 'selected' : ''}>Custom API (OpenAI / Ollama / OpenRouter)
+<option value="perplexity_web" ${settings.aiProvider === 'perplexity_web' ? 'selected' : ''}>Perplexity Web AI
+
+
+
+
+
+
+
+
+
+Save AI Config
+
+
+New Tab Wallpaper
+Choose a blue MacroMag preset, paste an image URL, or upload a local wallpaper
+
+Default
+MacroMag Sky
+Deep Ocean
+Cobalt Blue
+
+
+
+Apply URL
+Upload File
+${settings.customWallpaperUrl ? <button class="btn-danger" id="clearCustomWpBtn">Reset</button> : ''}
+
+Search engine
+Search engine used in the Omnibox and New Tab page
+
+
+<option value="wikipedia" ${settings.engine === 'wikipedia' ? 'selected' : ''}>Wikipedia (Embed-friendly)
+<option value="duckduckgo" ${settings.engine === 'duckduckgo' ? 'selected' : ''}>DuckDuckGo
+<option value="google" ${settings.engine === 'google' ? 'selected' : ''}>Google
+<option value="bing" ${settings.engine === 'bing' ? 'selected' : ''}>Bing
+
+Appearance (MacroMag Blue)
+Switch between Blue Light and Navy Dark mode
+
+
+<option value="light" ${settings.theme === 'light' ? 'selected' : ''}>Blue Light
+<option value="dark" ${settings.theme === 'dark' ? 'selected' : ''}>Navy Dark
+
+Show bookmarks bar
+Display pinned shortcuts below the address bar
+
+<input type="checkbox" id="bmCheckbox" ${settings.showBookmarks ? 'checked' : ''} />
+Open websites in real browser tab
+Recommended for sites that block embedded iframes (Google, YouTube)
+
+<input type="checkbox" id="extCheckbox" ${settings.openExternal ? 'checked' : ''} />
+
+Install on PC & Raspberry Pi 3B
+View instructions or launch PWA desktop installation
+
+Install Guide
+
+
+
+Clear browsing data
+Remove saved MacroSearch browsing history
+
+Clear history
+
+
+
+`;
+document.getElementById('aiProviderSelect').onchange = (e) => {
+settings.aiProvider = e.target.value;
+saveState();
+renderViewport();
+};
+const saveAiBtn = document.getElementById('saveAiConfigBtn');
+if (saveAiBtn) {
+saveAiBtn.onclick = () => {
+settings.aiApiEndpoint = document.getElementById('aiEndpointInput').value.trim();
+settings.aiModel = document.getElementById('aiModelInput').value.trim();
+settings.aiApiKey = document.getElementById('aiKeyInput').value.trim();
+saveState();
+alert('MacroAI configuration saved.');
+};
+}
+document.getElementById('applyWpUrlBtn').onclick = () => {
+settings.customWallpaperUrl = document.getElementById('wpUrlInput').value.trim();
+saveState();
+renderViewport();
+};
+document.getElementById('wpFileInput').onchange = (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+settings.customWallpaperUrl = reader.result;
+saveState();
+renderViewport();
+};
+reader.readAsDataURL(file);
+};
+const clearWpBtn = document.getElementById('clearCustomWpBtn');
+if (clearWpBtn) {
+clearWpBtn.onclick = () => {
+settings.customWallpaperUrl = '';
+settings.wallpaperPreset = 'none';
+saveState();
+renderViewport();
+};
+}
+document.getElementById('engineSelect').onchange = (e) => { settings.engine = e.target.value; saveState(); };
+document.getElementById('themeSelect').onchange = (e) => { settings.theme = e.target.value; saveState(); applyTheme(); };
+document.getElementById('bmCheckbox').onchange = (e) => { settings.showBookmarks = e.target.checked; saveState(); applyTheme(); };
+document.getElementById('extCheckbox').onchange = (e) => { settings.openExternal = e.target.checked; saveState(); };
+document.getElementById('clearHistoryBtn').onclick = () => {
+historyLog = [];
+saveState();
+alert('Browsing history cleared.');
+};
+return;
+}
+// 6. DOWNLOADS PAGE
+if (url === 'macro://downloads') {
+viewport.innerHTML = <div class="internal-page"> <div class="internal-header"> <div class="internal-header-left"> ${getLogoSvg(28, 36)} <h1>Downloads</h1> </div> <div style="display:flex; gap:8px;"> <button class="btn-primary" onclick="triggerDemoDownload()">Test File Download</button> <button class="btn-secondary" id="clearDownloadsBtn">Clear all</button> </div> </div> <div class="settings-card"> ${downloadsLog.length === 0 ? '<p style="color: var(--text-secondary); font-size: 13px;">Files you download appear here.</p>' : downloadsLog.map(d =>
+
+
+${escapeHtml(d.name)}
+\({escapeHtml(d.size)} &bull; \){escapeHtml(d.status)}
+
+${escapeHtml(d.date)}
+
+).join('') } </div> </div> ;
+document.getElementById('clearDownloadsBtn').onclick = () => {
+downloadsLog = [];
+saveState();
+renderViewport();
+};
+return;
+}
+// 7. PASSWORD MANAGER PAGE
+if (url === 'macro://passwords') {
+viewport.innerHTML = <div class="internal-page"> <div class="internal-header"> <div class="internal-header-left"> ${getLogoSvg(28, 36)} <h1>MacroSearch Password Manager</h1> </div> </div> <div class="settings-card"> <div style="font-weight:600; font-size:14px; margin-bottom:10px;">Add new password</div> <div class="form-inline"> <input type="text" id="pwSite" placeholder="Website (e.g. github.com)" /> <input type="text" id="pwUser" placeholder="Username / Email" /> <input type="password" id="pwPass" placeholder="Password" /> <button class="btn-primary" id="savePwBtn">Save</button> </div> </div> <div class="settings-card"> ${savedPasswords.length === 0 ? '<p style="color: var(--text-secondary); font-size: 13px;">No saved passwords.</p>' : savedPasswords.map((item, idx) =>
+
+
+${escapeHtml(item.site)}
+User: ${escapeHtml(item.username)}
+
+
+
+Show
+Delete
+
+
+).join('') } </div> </div> ;
+document.getElementById('savePwBtn').onclick = () => {
+const site = document.getElementById('pwSite').value.trim();
+const username = document.getElementById('pwUser').value.trim();
+const password = document.getElementById('pwPass').value.trim();
+if (!site || !username || !password) return;
+savedPasswords.unshift({ site, username, password });
+saveState();
+renderViewport();
+};
+return;
+}
+// 8. HISTORY PAGE
+if (url === 'macro://history') {
+viewport.innerHTML = <div class="internal-page"> <div class="internal-header"> <div class="internal-header-left"> ${getLogoSvg(28, 36)} <h1>Browsing History</h1> </div> <button class="btn-secondary" onclick="historyLog=[]; saveState(); renderViewport();">Clear history</button> </div> <div class="settings-card"> ${historyLog.length === 0 ? '<p style="color: var(--text-secondary); font-size: 13px;">No browsing history yet.</p>' : historyLog.map(item =>
+
+
+${escapeHtml(item.title)}
+${escapeHtml(item.url)}
+
+${escapeHtml(item.time)}
+
+).join('') } </div> </div> ;
+return;
+}
+// 9. EXTERNAL WEB VIEW
+viewport.innerHTML = <div class="web-frame-wrap"> <div class="web-notice"> <span>Viewing <strong>${escapeHtml(url)}</strong> inside MacroSearch</span> <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none; padding:4px 10px; font-size:12px;">Open in new window &#8599;</a> </div> <iframe src="${escapeHtml(url)}" sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe> </div>;
+}
+function selectWallpaperPreset(presetKey) {
+settings.wallpaperPreset = presetKey;
+settings.customWallpaperUrl = '';
+saveState();
+renderViewport();
+}
+function editBookmark(idx) {
+const bm = bookmarks[idx];
+const newTitle = prompt('Edit bookmark name:', bm.title);
+if (newTitle === null) return;
+const newUrl = prompt('Edit bookmark URL:', bm.url);
+if (newUrl === null) return;
+if (newTitle.trim() && newUrl.trim()) {
+bookmarks[idx] = { title: newTitle.trim(), url: resolveInput(newUrl.trim()) };
+saveState();
+renderBookmarks();
+renderViewport();
+}
+}
+function deleteBookmark(idx) {
+bookmarks.splice(idx, 1);
+saveState();
+renderBookmarks();
+renderViewport();
+}
+function togglePwVisibility(idx) {
+const field = document.getElementById('pwField_' + idx);
+field.type = field.type === 'password' ? 'text' : 'password';
+}
+function deletePassword(idx) {
+savedPasswords.splice(idx, 1);
+saveState();
+renderViewport();
+}
+// DevTools
+function toggleDevTools() {
+const drawer = document.getElementById('devtoolsDrawer');
+drawer.classList.toggle('open');
+if (drawer.classList.contains('open')) renderDevToolsBody();
+}
+function switchDevTab(tabName) {
+currentDevTab = tabName;
+document.querySelectorAll('.dt-tab').forEach(btn => {
+btn.classList.toggle('active', btn.dataset.dttab === tabName);
+});
+renderDevToolsBody();
+}
+function clearConsole() {
+consoleEntries = [];
+if (currentDevTab === 'console') renderDevToolsBody();
+}
+function renderDevToolsBody() {
+const body = document.getElementById('devtoolsBody');
+if (currentDevTab === 'console') {
+body.innerHTML = <div class="console-output" id="consoleOutput"> ${consoleEntries.map(e =>> ){escapeHtml(e.text)}).join('')} </div> <div class="console-input-row"> <span style="color:var(--accent-blue); font-weight:bold;">&gt;</span> <input type="text" id="consoleCmdInput" placeholder="Run JavaScript in MacroSearch..." autocomplete="off" /> </div> ;
+const out = document.getElementById('consoleOutput');
+out.scrollTop = out.scrollHeight;
+const cmdInput = document.getElementById('consoleCmdInput');
+cmdInput.focus();
+cmdInput.addEventListener('keydown', e => {
+if (e.key === 'Enter' && cmdInput.value.trim()) {
+const code = cmdInput.value.trim();
+consoleEntries.push({ type: 'info', text: code });
+try {
+const result = eval(code);
+consoleEntries.push({ type: 'res', text: String(result) });
+} catch (err) {
+consoleEntries.push({ type: 'err', text: err.toString() });
+}
+renderDevToolsBody();
+}
+});
+} else if (currentDevTab === 'system') {
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+body.innerHTML = <div class="console-output"> <div class="console-line"><strong>OS Environment:</strong> MacroMag OS Web Shell</div> <div class="console-line"><strong>Display Mode:</strong> ${isStandalone ? 'Installed Standalone App (PWA)' : 'Browser Tab'}</div> <div class="console-line"><strong>AI Mode Provider:</strong> ${escapeHtml(settings.aiProvider)}</div> <div class="console-line"><strong>Host Platform:</strong> ${escapeHtml(navigator.platform)}</div> <div class="console-line"><strong>Active Tab URL:</strong> ${escapeHtml(getCurrentUrl())}</div> <div class="console-line"><strong>Viewport Resolution:</strong> ${window.innerWidth} &times; ${window.innerHeight}</div> </div>;
+} else if (currentDevTab === 'storage') {
+body.innerHTML = <div class="console-output"> <div class="console-line"><strong>macro_settings:</strong> ${escapeHtml(JSON.stringify(settings))}</div> <div class="console-line"><strong>macro_bookmarks (${bookmarks.length}):</strong> ${escapeHtml(JSON.stringify(bookmarks))}</div> <div class="console-line"><strong>macro_history (${historyLog.length} items)</strong></div> <div class="console-line"><strong>macro_passwords (${savedPasswords.length} saved)</strong></div> </div>;
+}
+}
+function renderAll() {
+applyTheme();
+renderTabs();
+renderBookmarks();
+updateToolbar();
+renderViewport();
+if (document.getElementById('aiSidePanel').classList.contains('open')) {
+renderAiContainers();
+}
+}
+function toggleBookmarksBar() {
+settings.showBookmarks = !settings.showBookmarks;
+saveState();
+applyTheme();
+closeMenu();
+}
+function closeMenu() {
+document.getElementById('dropdownMenu').classList.remove('open');
+}
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&')
+.replace(/</g, '<')
+.replace(/>/g, '>')
+.replace(/"/g, '"')
+.replace(/'/g, ''');
+}
+// Event Listeners
+document.getElementById('newTabBtn').onclick = () => createTab('macro://newtab', getActiveTab()?.incognito || false);
+document.getElementById('sidePanelToggleBtn').onclick = () => toggleAiSidePanel();
+document.getElementById('backBtn').onclick = () => {
+const tab = getActiveTab();
+if (tab.historyIndex > 0) {
+tab.historyIndex--;
+tab.title = getTitleForUrl(getCurrentUrl(tab), tab.incognito);
+renderAll();
+}
+};
+document.getElementById('forwardBtn').onclick = () => {
+const tab = getActiveTab();
+if (tab.historyIndex < tab.history.length - 1) {
+tab.historyIndex++;
+tab.title = getTitleForUrl(getCurrentUrl(tab), tab.incognito);
+renderAll();
+}
+};
+document.getElementById('reloadBtn').onclick = () => renderViewport();
+document.getElementById('homeBtn').onclick = () => navigateCurrent('macro://newtab');
+const omniboxInput = document.getElementById('omniboxInput');
+omniboxInput.addEventListener('keydown', e => {
+if (e.key === 'Enter') {
+navigateCurrent(omniboxInput.value);
+omniboxInput.blur();
+}
+});
+omniboxInput.addEventListener('focus', () => omniboxInput.select());
+document.getElementById('omniboxAiBtn').onclick = () => {
+const val = omniboxInput.value.startsWith('macro://') ? '' : omniboxInput.value;
+triggerAiModeFromQuery(val);
+};
+document.getElementById('bookmarkBtn').onclick = () => {
+const tab = getActiveTab();
+const url = getCurrentUrl(tab);
+if (url === 'macro://newtab') return;
+const existingIdx = bookmarks.findIndex(b => b.url === url);
+if (existingIdx >= 0) {
+bookmarks.splice(existingIdx, 1);
+} else {
+bookmarks.push({ title: tab.title, url });
+}
+saveState();
+renderBookmarks();
+updateToolbar();
+};
+document.getElementById('menuBtn').onclick = (e) => {
+e.stopPropagation();
+document.getElementById('dropdownMenu').classList.toggle('open');
+};
+document.addEventListener('click', (e) => {
+if (!e.target.closest('.menu-wrapper')) closeMenu();
+});
+// Keyboard Shortcuts
+document.addEventListener('keydown', (e) => {
+if (e.key === 'F12') {
+e.preventDefault();
+toggleDevTools();
+} else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+e.preventDefault();
+createTab('macro://ai', false);
+} else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'n') {
+e.preventDefault();
+createTab('macro://newtab', true);
+} else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
+e.preventDefault();
+navigateCurrent('macro://bookmarks');
+} else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 't') {
+e.preventDefault();
+createTab('macro://newtab', false);
+} else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
+e.preventDefault();
+navigateCurrent('macro://history');
+} else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+e.preventDefault();
+navigateCurrent('macro://downloads');
+}
+});
+// Initialize
+createTab('macro://newtab', false);
+
