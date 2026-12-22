@@ -918,83 +918,89 @@ flex: 1;
 min-width: 150px;
 }
 
+  </style>
+</head>
+<body>
 
-MacroMag OS
+  <div class="tab-strip">
+    <div class="os-badge">MacroMag OS</div>
+    <div class="tabs-container" id="tabsContainer"></div>
+    <button class="new-tab-btn" id="newTabBtn" title="New Tab (Ctrl+T)">+</button>
+    <div class="incognito-pill">&#128374; Incognito</div>
+  </div>
 
+  <div class="toolbar">
+    <button class="nav-btn" id="backBtn" title="Back">&#8592;</button>
+    <button class="nav-btn" id="forwardBtn" title="Forward">&#8594;</button>
+    <button class="nav-btn" id="reloadBtn" title="Reload">&#8635;</button>
+    <button class="nav-btn" id="homeBtn" title="Home">&#8962;</button>
 
-+
-🕶 Incognito
-←
-→
-↻
-⌂
-✨ AI Mode
-☆
-✨ MacroAI
-⬇ Install
-⇩
-</>
-⋮
+    <div class="omnibox">
+      <input type="text" id="omniboxInput" placeholder="Search MacroSearch or type a URL" autocomplete="off" />
+      <button class="omnibox-ai-chip" id="omniboxAiBtn">&#10024; AI Mode</button>
+      <button class="bookmark-star" id="bookmarkBtn" title="Bookmark">&#9734;</button>
+    </div>
 
+    <button class="pill-btn" id="sidePanelToggleBtn">&#10024; MacroAI</button>
+    <button class="pill-btn" onclick="installMacroApp()">&#11015; Install</button>
+    <button class="nav-btn" onclick="navigateCurrent('macro://downloads')" title="Downloads">&#8675;</button>
+    <button class="nav-btn" onclick="toggleDevTools()" title="DevTools">&lt;/&gt;</button>
 
-New tabCtrl+T
+    <div class="menu-wrapper">
+      <button class="nav-btn" id="menuBtn">&#8942;</button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <button class="menu-item" onclick="createTab('macro://newtab', false); closeMenu();"><span>New tab</span><span class="shortcut-hint">Ctrl+T</span></button>
+        <button class="menu-item" onclick="createTab('macro://ai', false); closeMenu();"><span>&#10024; New AI Mode tab</span><span class="shortcut-hint">Ctrl+Shift+A</span></button>
+        <button class="menu-item" onclick="createTab('macro://newtab', true); closeMenu();"><span>New Incognito tab</span><span class="shortcut-hint">Ctrl+Shift+N</span></button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" onclick="installMacroApp(); closeMenu();"><span>Install MacroSearch App...</span><span class="shortcut-hint">PC / Pi</span></button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" onclick="navigateCurrent('macro://history'); closeMenu();"><span>History</span><span class="shortcut-hint">Ctrl+H</span></button>
+        <button class="menu-item" onclick="navigateCurrent('macro://downloads'); closeMenu();"><span>Downloads</span><span class="shortcut-hint">Ctrl+J</span></button>
+        <button class="menu-item" onclick="navigateCurrent('macro://bookmarks'); closeMenu();"><span>Bookmark manager</span><span class="shortcut-hint">Ctrl+Shift+O</span></button>
+        <button class="menu-item" onclick="navigateCurrent('macro://passwords'); closeMenu();"><span>Password Manager</span></button>
+        <button class="menu-item" onclick="toggleBookmarksBar()"><span id="toggleBookmarksLabel">Hide bookmarks bar</span></button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" onclick="toggleDevTools(); closeMenu();"><span>Developer tools</span><span class="shortcut-hint">F12</span></button>
+        <button class="menu-item" onclick="navigateCurrent('macro://settings'); closeMenu();"><span>Settings &amp; AI Config</span></button>
+      </div>
+    </div>
+  </div>
 
+  <div class="bookmarks-bar" id="bookmarksBar"></div>
 
-✨ New AI Mode tabCtrl+Shift+A
+  <div class="workspace">
+    <div class="main-split">
+      <div class="viewport" id="viewport"></div>
+      <aside class="ai-side-panel" id="aiSidePanel">
+        <div class="side-panel-header">
+          <span class="side-panel-title">&#10024; MacroAI Assistant</span>
+          <div style="display:flex; gap:4px;">
+            <button class="nav-btn" style="width:26px;height:26px;font-size:12px;" onclick="navigateCurrent('macro://ai')" title="Open full tab">&#8599;</button>
+            <button class="nav-btn" style="width:26px;height:26px;font-size:12px;" onclick="clearAiChat()" title="Clear">&#128465;</button>
+            <button class="nav-btn" style="width:26px;height:26px;" onclick="toggleAiSidePanel()">&times;</button>
+          </div>
+        </div>
+        <div class="ai-chat-container" id="sideAiMount"></div>
+      </aside>
+    </div>
 
+    <div class="devtools-drawer" id="devtoolsDrawer">
+      <div class="devtools-header">
+        <div>
+          <button class="dt-tab active" data-dttab="console" onclick="switchDevTab('console')">Console</button>
+          <button class="dt-tab" data-dttab="system" onclick="switchDevTab('system')">MacroMag OS Info</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="nav-btn" style="width:24px;height:24px;font-size:12px;" onclick="clearConsole()">&#128683;</button>
+          <button class="nav-btn" style="width:24px;height:24px;" onclick="toggleDevTools()">&times;</button>
+        </div>
+      </div>
+      <div class="devtools-body" id="devtoolsBody"></div>
+    </div>
+  </div>
 
-New Incognito tabCtrl+Shift+N
-
-
-
-Install MacroSearch App...PC / Pi
-
-
-
-HistoryCtrl+H
-
-
-DownloadsCtrl+J
-
-
-Bookmark managerCtrl+Shift+O
-
-
-Password Manager
-
-
-Hide bookmarks bar
-
-
-
-Developer toolsF12
-
-
-Settings & AI Config
-
-
-
-✨ MacroAI Assistant
-
-
-↗
-🗑
-×
-
-
-
-
-Console
-MacroMag OS Info
-Local Storage
-
-
-🚫
-×
-
-
-
-
+  <script>
 // ==========================================
 // 1. PWA MANIFEST & SERVICE WORKER (PC & PI)
 // ==========================================
