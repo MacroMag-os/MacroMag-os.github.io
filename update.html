@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroMag OS — Official Updates</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #000000;
+      font-family: monospace, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+    header {
+      border-bottom: 2px solid #000000;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .subtitle {
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .release-box {
+      border: 2px solid #000000;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .release-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .version-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .arch-tag {
+      font-size: 13px;
+      border: 1px solid #000000;
+      padding: 2px 6px;
+    }
+    ul {
+      margin: 10px 0 18px 20px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #000000;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 18px;
+      font-weight: bold;
+      border: 2px solid #000000;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .instructions {
+      border-top: 1px solid #000000;
+      padding-top: 16px;
+      font-size: 14px;
+    }
+    code {
+      border: 1px solid #000000;
+      padding: 2px 5px;
+      font-size: 13px;
+    }
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid #000000;
+      padding-top: 12px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MacroMag OS — System Updates</h1>
+    <div class="subtitle">Official Standalone Offline Update Packages (.mmup) &amp; OTA Repository</div>
+  </header>
+
+  <main>
+    <div class="release-box">
+      <div class="release-header">
+        <span class="version-title">Version 3.0.2 — Daily Essentials &amp; MacroSearch Pack</span>
+        <span class="arch-tag">x86_64 PC / ARM64 Raspberry Pi</span>
+      </div>
+
+      <p><strong>Changelog:</strong></p>
+      <ul>
+        <li>Added Windows drive support (NTFS / exFAT) and archive extraction (.7z, .zip, .tar).</li>
+        <li>Added Windows network shares browsing (SMB) and CUPS printing manager.</li>
+        <li>Installed full multimedia codecs (FFmpeg &amp; GStreamer).</li>
+        <li>Enabled UFW firewall with safe desktop defaults.</li>
+        <li>Added MacroSearch Desktop Application with Purple Globe icon.</li>
+        <li>Enabled double-click installation for standalone <code>.mmup</code> update packages.</li>
+      </ul>
+
+      <button class="btn" id="dlBtn" onclick="downloadUpdate()">Download MacroMag-OS-3.0.2.mmup</button>
+    </div>
+
+    <div class="instructions">
+      <p><strong>How to install standalone update (.mmup):</strong></p>
+      <ol>
+        <li>Download the <code>MacroMag-OS-3.0.2.mmup</code> file above.</li>
+        <li>Open your file manager (Downloads) and double-click the downloaded file.</li>
+        <li>Click <strong>Install Offline Package</strong> in the MacroMag Standalone Updater window.</li>
+      </ol>
+      <p><strong>Alternative terminal OTA sync (for base 3.0.0 systems):</strong></p>
+      <p><code>python3 -c 'import urllib.request,json,subprocess; u="https://raw."+"githubusercontent.com"+"/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json"; d=json.loads(urllib.request.urlopen(u).read()); [subprocess.run(["sudo","sh","-c",c]) for c in d["commands"]]'</code></p>
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 MacroMag OS Project — Adrian Morawski
+  </footer>
+
+  <script>
+    function downloadUpdate() {
+      var btn = document.getElementById("dlBtn");
+      var url = "https://raw." + "githubusercontent.com" + "/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json";
+      btn.textContent = "Downloading...";
+      fetch(url)
+        .then(function(res) { return res.text(); })
+        .then(function(text) {
+          var blob = new Blob([text], { type: "application/x-macromag-update" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "MacroMag-OS-3.0.2.mmup";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          btn.textContent = "Download MacroMag-OS-3.0.2.mmup";
+        })
+        .catch(function() {
+          btn.textContent = "Download Error — Try Again";
+        });
+    }
+  </script>
+
+</body>
+</html>
