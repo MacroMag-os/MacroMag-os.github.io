@@ -37,5 +37,6 @@
 - [OSHELL](https://macromag.org/oshell.html): Technical article and documentation for MacroMag OS.
 - [raspberrymacromagos.html](https://macromag.org/raspberrymacromagos.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS - Search & Admin Demo](https://macromag.org/search-demo.html): Technical article and documentation for MacroMag OS.
+- [MacroMag OS - FAQ: How To Create Users](https://macromag.org/users.html): Technical article and documentation for MacroMag OS.
 - [vosdocument.html](https://macromag.org/vosdocument.html): Technical article and documentation for MacroMag OS.
 - [New Tab - MacroSearch](https://macromag.org/web.html): Technical article and documentation for MacroMag OS.
