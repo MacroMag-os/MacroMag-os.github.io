@@ -27,6 +27,7 @@
 - [documentation](https://macromag.org/bio.html): Technical article and documentation for MacroMag OS.
 - [ESP32 Mods](https://macromag.org/esp.html): Technical article and documentation for MacroMag OS.
 - [404 Error - Page Not Found](https://macromag.org/get.html): Technical article and documentation for MacroMag OS.
+- [guide.html](https://macromag.org/guide.html): Technical article and documentation for MacroMag OS.
 - [How to download Macromag OS](https://macromag.org/howdownload.html): Technical article and documentation for MacroMag OS.
 - [Redirecting to HS Platform...](https://macromag.org/hs-platform/index.html): Technical article and documentation for MacroMag OS.
 - [MacroMag Foundation – Official Issuer Directory](https://macromag.org/info.html): Technical article and documentation for MacroMag OS.
