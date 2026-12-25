@@ -1,0 +1,1 @@
+pkg install -y rust && curl -sL https://raw.githubusercontent.com/MacroMag-os/MacroMag-os/main/vos.rs -o vos.rs && rustc -O vos.rs -o $PREFIX/bin/vos && rm vos.rs && vos
