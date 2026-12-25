@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOS Online Editor</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0d1117;color:#d6dde6;font:14px system-ui,sans-serif}
+header,.bar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#171b22;border-bottom:1px solid #30363d}
+h1{font-size:19px;margin:0 auto 0 0}h1 b{font-family:monospace;color:#3fb950;margin-right:12px}
+button{background:#0d1117;color:inherit;border:1px solid #30363d;border-radius:6px;padding:7px 14px;cursor:pointer}
+#run{background:#2ea043;border-color:#2ea043;color:#fff}
+textarea,#term,input{font:14px/1.5 Consolas,monospace}
+textarea{height:30%;min-height:110px;resize:vertical;background:#0d1117;color:#eee;border:0;padding:12px 16px}
+.bar span{margin-right:auto;color:#8b949e}
+#term{flex:1;overflow:auto;background:#000;padding:12px 16px}
+#out{white-space:pre-wrap;word-break:break-word}
+.sim,footer{color:#8b949e}footer{padding:6px 16px;background:#171b22;border-top:1px solid #30363d;text-align:center;font-size:12px}
+.p{color:#3fb950;font-weight:bold}.e{color:#ff7b72}
+#line{display:flex;gap:8px}input{flex:1;background:none;border:0;color:#fff;outline:0;min-width:0}
+</style></head><body>
+<header><h1><b>&lt;\&gt;</b>VOS Online Editor</h1><button id="list">List commands</button><button id="run">▶ Run Script</button></header>
+<div class="bar"><span>script.vos</span>Write commands below or click “Run Script”</div>
+<textarea id="ed" spellcheck="false"># Welcome to VOS Online Editor
+echo "Initializing environment..."
+sysinfo
+mkdir projects/demo
+write projects/demo/app.py "print('hi')"
+ls projects/demo
+seq 1 10 | sum</textarea>
+<div class="bar"><span>Virtual Object Shell</span><button id="clr">Clear</button></div>
+<div id="term"><div id="out"></div><div id="line"><span class="p" id="ps"></span><input id="in" autocomplete="off" spellcheck="false" aria-label="Command"></div></div>
+<footer>© 2027 MacroMag OS Collective. Output marked “# simulated data” is example data, not read from your device.</footer>
+<script>
+const $=id=>document.getElementById(id), C={}, A={};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const save=()=>{try{localStorage.setItem('vos_fs',JSON.stringify(fs));localStorage.setItem('vos_hist',JSON.stringify(hist))}catch{}};
+let fs=load('vos_fs',{'/':null,'/home':null}), hist=load('vos_hist',[]), cwd='/home';
+const env={USER:'user',SHELL:'vos'}, start=Date.now();
+function def(name,desc,f,al=[]){C[name]={desc,f,al};for(const n of [name,...al])A[n.toLowerCase()]=name}
+const fail=m=>{throw Error(m)};
+function path(p='.'){const s=p.startsWith('/')?[]:cwd.split('/');for(const x of p.split('/')){if(x==='..')s.pop();else if(x!=='.')s.push(x)}return '/'+s.filter(Boolean).join('/')}
+const has=p=>Object.hasOwn(fs,p), isDir=p=>has(p)&&fs[p]===null;
+const file=p=>{const f=path(p);if(!has(f)||isDir(f))fail('No such file: '+p);return fs[f]};
+const kids=d=>Object.keys(fs).filter(k=>k!=='/'&&(k.slice(0,k.lastIndexOf('/'))||'/')===d).sort();
+const under=d=>Object.keys(fs).filter(k=>k===d||k.startsWith(d==='/'?'/':d+'/')).sort();
+const base=p=>p.split('/').pop()||'/';
+function put(p,v){const f=path(p),d=f.slice(0,f.lastIndexOf('/'))||'/';if(!isDir(d))fail('No such directory: '+d);if(isDir(f))fail('Is a directory: '+p);fs[f]=v}
+function mkdir(p){let c='';for(const x of path(p).split('/').filter(Boolean)){c+='/'+x;if(has(c)&&!isDir(c))fail('File exists: '+c);fs[c]=null}}
+function table(rows){if(!rows.length)return '(none found)';const k=Object.keys(rows[0]),w=k.map(n=>Math.max(n.length,...rows.map(r=>String(r[n]).length)));
+const l=v=>v.map((x,i)=>String(x).padEnd(w[i])).join('  ');return [l(k),l(w.map(n=>'-'.repeat(n))),...rows.map(r=>l(k.map(n=>r[n])))].join('\n')}
+const obj=o=>Object.entries(o).map(([Property,Value])=>({Property,Value:Value??'unknown'}));
+
+/* Real data the browser is allowed to read */
+const api=(x,n)=>x||fail(n+' is not supported in this browser (try Chrome or Edge).');
+const ip=async()=>{const r=await fetch('https://api.ipify.org?format=json').catch(()=>fail('No network connection'));return (await r.json()).ip};
+const media=async k=>(await api(navigator.mediaDevices,'Media devices').enumerateDevices()).filter(d=>d.kind.includes(k)).map(d=>({Kind:d.kind,Name:d.label||'(name hidden by browser)'}));
+const pads=()=>[...navigator.getGamepads()].filter(Boolean).map(g=>({Name:g.id,Axes:g.axes.length,Buttons:g.buttons.length}));
+const hex=n=>(n??0).toString(16).padStart(4,'0');
+const serial=async()=>(await api(navigator.serial,'Web Serial').getPorts()).map((p,i)=>{const d=p.getInfo();return{Port:i,VendorId:hex(d.usbVendorId),ProductId:hex(d.usbProductId)}});
+const usb=async()=>(await api(navigator.usb,'WebUSB').getDevices()).map(d=>({Name:d.productName,Maker:d.manufacturerName,VendorId:hex(d.vendorId)}));
+function gpu(){const g=document.createElement('canvas').getContext('webgl');if(!g)fail('WebGL is disabled');const e=g.getExtension('WEBGL_debug_renderer_info');return obj({Vendor:g.getParameter(e?e.UNMASKED_VENDOR_WEBGL:g.VENDOR),Renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)})}
+const mem=()=>obj({DeviceRamGB:navigator.deviceMemory,TabHeapMB:performance.memory&&Math.round(performance.memory.usedJSHeapSize/1048576)});
+const cpu=()=>obj({LogicalCores:navigator.hardwareConcurrency,Platform:navigator.platform});
+const disk=async()=>{const e=await api(navigator.storage,'Storage API').estimate();return obj({BrowserQuotaMB:Math.round(e.quota/1048576),UsedKB:Math.round(e.usage/1024)})};
+const conn=()=>{const c=navigator.connection||{};return obj({Online:navigator.onLine,Type:c.effectiveType,DownlinkMbps:c.downlink,RttMs:c.rtt})};
+const cal=()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth();let s=d.toLocaleString('en',{month:'long'})+' '+y+'\nMo Tu We Th Fr Sa Su\n'+'   '.repeat((new Date(y,m,1).getDay()+6)%7);for(let i=1;i<=new Date(y,m+1,0).getDate();i++)s+=String(i).padStart(2)+((new Date(y,m,i).getDay())?' ':'\n');return s};
+const data={
+LocalUser:()=>obj({Name:env.USER,Type:'virtual VOS user'}),
+HostName:()=>obj({Host:location.hostname||'local file'}),
+TimeZone:()=>obj({Zone:Intl.DateTimeFormat().resolvedOptions().timeZone,Now:new Date().toString()}),
+Environment:()=>obj(env),
+OsRelease:()=>obj({Platform:navigator.userAgentData?.platform||navigator.platform,Browser:navigator.userAgent}),
+ActiveSession:()=>obj({User:env.USER,Since:new Date(start).toLocaleString('en')}),
+AuditLog:()=>hist.slice(-20).map((c,i)=>({No:i+1,Command:c})),
+PublicIp:async()=>obj({IPv4:await ip()}),IpAddress:async()=>obj({PublicIPv4:await ip()}),
+KernelEntropy:()=>obj({Sample:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')}),
+BluetoothStatus:async()=>obj({Available:await api(navigator.bluetooth,'Web Bluetooth').getAvailability()}),
+BluetoothDevice:async()=>(await api(navigator.bluetooth?.getDevices&&navigator.bluetooth,'Bluetooth device list').getDevices()).map(d=>({Name:d.name})),
+NetTraffic:()=>obj({ThisPageBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,0)}),
+UsbDevice:usb,BatteryStatus:async()=>{const b=await api(navigator.getBattery,'Battery API').call(navigator);return obj({Level:Math.round(b.level*100)+'%',Charging:b.charging})},
+GpuInfo:gpu,AudioDevice:()=>media('audio'),CpuInfo:cpu,MemoryDetail:mem,DiskUsage:disk,
+InputDevice:async()=>[...pads(),...(await media('input')).map(d=>({Name:d.Name,Axes:'-',Buttons:'-'}))],
+WheelStatus:pads,SerialPort:serial,EspChip:serial,
+MountPoint:()=>obj({'/':'VOS virtual disk (saved in this browser)'}),
+Calendar:cal,EpochTime:()=>obj({Unix:Math.floor(Date.now()/1000)})};
+
+/* Simulated MacroMag OS system data (a web page cannot read the real values) */
+const mark=()=>print('# simulated data','sim');
+const rows=t=>{const [h,...r]=t.split(';').map(x=>x.split('|'));return r.map(v=>Object.fromEntries(h.map((k,i)=>[k,v[i]])))};
+const SIM={
+LocalGroup:'Name|GID|Members;root|0|root;wheel|10|user;audio|18|user;video|27|user;users|100|user',
+SudoPolicy:'Who|Rule;root|ALL=(ALL:ALL) ALL;%wheel|ALL=(ALL:ALL) ALL',
+LoginHistory:'User|Terminal|When;user|tty7|today 09:12;user|pts/0|today 09:20;root|tty1|yesterday 18:03',
+RootProcess:'PID|Command|MemMB;1|/sbin/init|1.2;812|syslogd|0.9;1040|udevd|3.4;1377|NetworkManager|18.6;1502|sshd|4.1',
+KernelVersion:'Kernel|Arch|Libc;6.12.41-lts|x86_64|musl',
+KernelCmdline:'Parameter|Value;BOOT_IMAGE|/boot/vmlinuz-lts;root|/dev/sda2;rootfstype|ext4;quiet|yes',
+LoadAverage:'1min|5min|15min;0.18|0.22|0.15',
+FirewallRule:'Chain|Proto|Port|Action;INPUT|tcp|22|ACCEPT;INPUT|all|lo|ACCEPT;INPUT|all|any|DROP;OUTPUT|all|any|ACCEPT',
+SshKey:'Type|Key|Comment;ssh-ed25519|AAAA...EXAMPLE|user@macromag',
+SshStatus:'Service|State|Port;sshd|started|22',
+SubUidMap:'User|Start|Count;user|100000|65536',
+UdevRule:'File|Purpose;60-esp32.rules|ESP32 USB access;70-wheel.rules|G923 access',
+RunningService:'Service|Runlevel|State;networkmanager|default|started;sshd|default|started;dbus|default|started;udev|sysinit|started',
+DockerStatus:'Engine|State|Containers;docker|stopped|0',
+NetRoute:'Destination|Gateway|Interface;default|192.168.1.1|wlan0;192.168.1.0/24|-|wlan0',
+DnsServer:'Order|Address;1|192.168.1.1;2|9.9.9.9',
+ArpTable:'IP|MAC|Interface;192.168.1.1|02:00:00:00:00:01|wlan0',
+SocketStats:'Proto|Listening|Established;tcp|2|5;udp|3|0',
+WifiNetwork:'SSID|Signal|Security;MacroMag-Lab|82%|WPA3;Guest|47%|WPA2',
+HostsFile:'Address|Name;127.0.0.1|localhost;::1|localhost;127.0.1.1|macromag',
+TcpConnection:'Local|Remote|State;192.168.1.20:22|192.168.1.30:51514|ESTABLISHED',
+PciDevice:'Slot|Device;00:02.0|VGA controller;00:14.0|USB 3.0 controller;00:1f.3|Audio device',
+MotherboardInfo:'Vendor|Model|Revision;MacroMag|Virtual x86_64 Board|1.0',
+BiosInfo:'Firmware|Mode|SecureBoot;Virtual UEFI|UEFI|disabled',
+KernelModule:'Module|UsedBy;snd_hda_intel|2;i915|4;usbhid|1;cdc_acm|0;ext4|1',
+PicoDrive:'Drive|State;RPI-RP2|not connected',
+ArduinoBoard:'Port|Board;/dev/ttyACM0|Arduino Uno',
+DesktopEntry:'App|File;Terminal|terminal.desktop;Flathub|flathub.desktop;Software Updater|updater.desktop;MCU Control Center|mcu.desktop;Boxes|boxes.desktop',
+ApkPackage:'Package|Version;alpine-base|3.22;busybox|1.37;musl|1.2.5;openrc|0.62;flatpak|1.16',
+FlatpakApp:'Name|ID;Steam|com.valvesoftware.Steam;Boxes|org.gnome.Boxes',
+PodmanContainer:'Name|Image|State;web|alpine:latest|exited',
+DistroboxContainer:'Name|Image|State;dev|debian:stable|stopped',
+'Get-Process':'PID|Name|MemMB;1|init|1.2;1377|NetworkManager|18.6;1502|sshd|4.1;2210|desktop-shell|212.0;2450|terminal|34.5',
+'Get-OpenPort':'Port|Proto|Service;22|tcp|sshd;68|udp|dhcp;5353|udp|mdns',
+'Get-Service':'Service|State;dbus|started;networkmanager|started;sshd|started;docker|stopped',
+'Get-DeviceSerial':'Serial;SIM-MM-000001',
+'Get-BoardModel':'Model;MacroMag Virtual x86_64 Board',
+'Get-ThermalZone':'Zone|TempC;cpu|46;board|38',
+'Get-BlockDevice':'Device|Size|Type|Mount;sda|64G|disk|-;sda1|512M|part|/boot;sda2|63.5G|part|/'};
+for(const k in SIM)if(!k.startsWith('Get-'))data[k]=()=>(mark(),rows(SIM[k]));
+const fake=n=>()=>(mark(),table(rows(SIM[n])));
+const install=a=>{const p=a.filter(x=>x!=='install')[0]||fail('Usage: mur install NAME');mark();return `Resolving ${p}...\nBuilding ${p}...\n${p} installed (nothing was changed on your device)`};
+
+/* MacroMag guide: Get / Show / Inspect families */
+'User:user Group:group SudoPolicy:sudo LoginHistory:last ActiveSession:who HostName:host TimeZone:tz AuditLog:audit RootProcess:rootp Environment:env OsRelease:os KernelVersion:kern KernelCmdline:cmd LoadAverage:load FirewallRule:fw SshKey:sshk SshStatus:sshs KernelEntropy:ent SubUidMap:subuid UdevRule:udev RunningService:svc DockerStatus:dock BluetoothStatus:bt NetRoute:route DnsServer:dns ArpTable:arp SocketStats:sock PublicIp:pubip WifiNetwork:wifi BluetoothDevice:btdev NetTraffic:netstat HostsFile:hosts IpAddress:ip TcpConnection:tcp PciDevice:pci UsbDevice:usb MotherboardInfo:mobo BiosInfo:bios BatteryStatus:bat GpuInfo:gpu AudioDevice:audio KernelModule:lsmod CpuInfo:cpu MemoryDetail:mem InputDevice:input WheelStatus:wheel SerialPort:com EspChip:esp PicoDrive:pico ArduinoBoard:arduino DiskUsage:df MountPoint:mount DesktopEntry:apps ApkPackage:apk FlatpakApp:flat PodmanContainer:pod DistroboxContainer:dbox Calendar:cal EpochTime:epoch'.split(' ').forEach(x=>{
+let [n,s]=x.split(':');if(n==='User'||n==='Group')n='Local'+n;
+const words=n.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase(), al={LocalUser:'user',LocalGroup:'group',RunningService:'svc'}[n]||s;
+[['Get','g'],['Show','sg'],['Inspect','ig']].forEach(([v,p])=>{
+const short=n==='RunningService'?{g:'rsvc',sg:'srsvc',ig:'irsvc'}[p]:p+al;
+def(v+'-'+n,v+' '+words,async()=>{const r=await data[n]();if(typeof r==='string')return r;
+if(v==='Get')return table(r);if(v==='Show')return r.map(o=>Object.entries(o).map(([k,y])=>k+' : '+y).join('\n')).join('\n\n')||'(none found)';
+return JSON.stringify(r,null,2)},[short])})});
+
+/* Standalone cmdlets from the guide */
+def('Get-ChildItem','List files and directories',a=>{const d=path(a[0]);if(!isDir(d))return file(a[0]),base(d);return table(kids(d).map(k=>({Type:isDir(k)?'dir':'file',Size:isDir(k)?'-':fs[k].length,Name:base(k)})))},['gci','ls','dir']);
+def('Set-Location','Change directory',a=>{const d=path(a[0]||'/home');if(!isDir(d))fail('No such directory: '+a[0]);cwd=d},['cd','sl']);
+def('Clear-Host','Clear the screen',()=>{$('out').textContent=''},['cls','clear']);
+def('Get-SystemInfo','Hardware and memory',()=>table([...cpu(),...mem(),...obj({Screen:screen.width+'x'+screen.height,Language:navigator.language})]),['sysinfo']);
+def('Get-NetAdapter','Network connection',()=>table(conn()),['netinfo']);
+def('Get-Process','Processes',fake('Get-Process'),['ps','gps']);
+def('Invoke-Package','Install a package (simulated)',install,['mur']);
+def('Get-Creators','MacroMag OS creator',()=>'Adrian Morawski, MacroMag OS Collective',['creators']);
+def('Get-AdminSummary','Health check',async()=>table([...conn(),...cpu(),...await disk()]),['admincheck']);
+def('Get-Esp32S3Profile','ESP32-S3 N16R8 reference',()=>table(obj({Chip:'ESP32-S3',Cores:2,FlashMB:16,PsramMB:8,MaxMHz:240})),['gesps3']);
+for(const [n,al] of [['Get-OpenPort','gport'],['Get-Service','gsvc'],['Get-DeviceSerial','gserial'],['Get-BoardModel','gboard'],['Get-ThermalZone','gtemp'],['Get-BlockDevice','gdisk']])def(n,n.slice(4),fake(n),[al]);
+def('Get-VosStats','Cmdlet count',()=>Object.keys(C).length+' commands',['vosinfo']);
+
+/* Files */
+const need=a=>a.length?a:fail('Missing argument');
+def('pwd','Current directory',()=>cwd);
+def('mkdir','Create directory',a=>need(a).forEach(mkdir));
+def('touch','Create empty file',a=>need(a).forEach(p=>has(path(p))||put(p,'')));
+def('cat','Print files',(a,i)=>a.length?a.map(file).join('\n'):i);
+def('write','write FILE TEXT',(a,i)=>put(need(a)[0],i??a.slice(1).join(' ')));
+def('append','append FILE TEXT',(a,i)=>{const p=path(need(a)[0]);put(a[0],(fs[p]?fs[p]+'\n':'')+(i??a.slice(1).join(' ')))});
+def('rm','Remove file (-r for folders)',a=>{const r=a[0]==='-r';need(a.slice(r?1:0)).forEach(p=>{const f=path(p);if(!has(f)||f==='/')fail('Cannot remove: '+p);if(isDir(f)&&!r)fail('Use rm -r for directories');under(f).forEach(k=>delete fs[k]);if(!isDir(cwd))cwd='/'})});
+def('rmdir','Remove empty directory',a=>{const d=path(need(a)[0]);if(!isDir(d)||d==='/'||d===cwd||kids(d).length)fail('Not an empty removable directory');delete fs[d]});
+function copy(a,move){if(a.length<2)fail('Usage: SOURCE TARGET');const s=path(a[0]);let t=path(a[1]);if(!has(s))fail('Not found: '+a[0]);if(isDir(t))t=path(t+'/'+base(s));if(t===s||t.startsWith(s+'/'))fail('Cannot copy into itself');if(!isDir(t.slice(0,t.lastIndexOf('/'))||'/'))fail('No such directory');const k=under(s);k.forEach(x=>fs[t+x.slice(s.length)]=fs[x]);if(move){k.forEach(x=>delete fs[x]);if(!isDir(cwd))cwd='/'}}
+def('cp','Copy',a=>copy(a));def('mv','Move or rename',a=>copy(a,true));
+def('tree','Directory tree',a=>under(path(a[0])).map(k=>'  '.repeat(k.split('/').filter(Boolean).length)+base(k)).join('\n'));
+def('find','Find by name',a=>under(cwd).filter(k=>base(k).includes(a[0]||'')).join('\n'));
+def('stat','File details',a=>{const p=path(need(a)[0]);if(!has(p))fail('Not found');return table(obj({Path:p,Type:isDir(p)?'dir':'file',Size:fs[p]?.length||0}))});
+def('du','Size of folder',a=>under(path(a[0])).reduce((s,k)=>s+(fs[k]?.length||0),0)+' characters');
+def('basename','Last path part',a=>base(need(a)[0]));def('dirname','Parent path',a=>path(need(a)[0]+'/..'));
+def('realpath','Full path',a=>path(a[0]));def('exists','Check path',a=>String(has(path(need(a)[0]))));
+def('upload','Load a file from your computer',()=>new Promise(ok=>{const i=document.createElement('input');i.type='file';i.oncancel=()=>ok('Cancelled');i.onchange=async()=>{const f=i.files[0];put(f.name,await f.text());ok('Loaded '+f.name)};i.click()}));
+def('download','Save a file to your computer',a=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([file(need(a)[0])]));l.download=base(path(a[0]));l.click()});
+
+/* Text: reads piped input, a file, or the arguments */
+const src=(a,i)=>i??(a.length===1&&has(path(a[0]))?file(a[0]):a.join(' '));
+const T=(n,d,f)=>def(n,d,(a,i)=>f(src(a,i))), L=(n,d,f)=>T(n,d,s=>f(s.split('\n')).join('\n'));
+const P=(n,d,f)=>def(n,d,(a,i)=>f(need(a)[0],src(a.slice(1),i),a));
+def('echo','Print text',a=>a.join(' '));
+P('head','head N',(n,s)=>s.split('\n').slice(0,+n).join('\n'));P('tail','tail N',(n,s)=>+n?s.split('\n').slice(-n).join('\n'):'');
+P('grep','grep WORD',(w,s)=>s.split('\n').filter(l=>l.includes(w)).join('\n'));
+L('sort','Sort lines',l=>l.sort((a,b)=>a.localeCompare(b,'en',{numeric:true})));L('uniq','Unique lines',l=>[...new Set(l)]);
+T('wc','Lines, words, chars',s=>`${s.split('\n').length} ${(s.match(/\S+/g)||[]).length} ${s.length}`);
+T('rev','Reverse text',s=>[...s].reverse().join(''));L('tac','Reverse lines',l=>l.reverse());
+T('upper','Uppercase',s=>s.toUpperCase());T('lower','Lowercase',s=>s.toLowerCase());T('trim','Trim',s=>s.trim());
+P('cut','cut N (column)',(n,s)=>s.split('\n').map(l=>l.trim().split(/\s+/)[n-1]||'').join('\n'));
+def('tr','tr FROM TO',(a,i)=>{const [f,t]=need(a);return [...src(a.slice(2),i)].map(c=>f.includes(c)?(t||'')[f.indexOf(c)]??'':c).join('')});
+def('replace','replace OLD NEW',(a,i)=>src(a.slice(2),i).split(need(a)[0]).join(a[1]??''));
+L('nl','Number lines',l=>l.map((x,i)=>i+1+'  '+x));T('freq','Word frequency',s=>{const m=new Map;for(const w of s.match(/\S+/g)||[])m.set(w,(m.get(w)||0)+1);return table([...m].map(([Word,Count])=>({Word,Count})))});
+L('shuf','Shuffle lines',l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
+P('fold','fold WIDTH',(n,s)=>(s.match(RegExp('.{1,'+(+n||80)+'}','g'))||[]).join('\n'));
+P('join','join SEPARATOR',(x,s)=>s.split('\n').join(x));P('split','split SEPARATOR',(x,s)=>s.split(x).join('\n'));
+T('squeeze','Collapse spaces',s=>s.replace(/ +/g,' '));L('noblank','Drop empty lines',l=>l.filter(x=>x.trim()));
+P('prefix','Add before lines',(x,s)=>s.split('\n').map(l=>x+l).join('\n'));P('suffix','Add after lines',(x,s)=>s.split('\n').map(l=>l+x).join('\n'));
+T('length','Text length',s=>String(s.length));P('repeat','repeat N',(n,s)=>Array(Math.min(+n||0,1000)).fill(s).join('\n'));
+def('diff','Compare two files',a=>{const [x,y]=[file(need(a)[0]),file(a[1]||'')].map(s=>s.split('\n'));return Array.from({length:Math.max(x.length,y.length)},(_,i)=>x[i]===y[i]?null:`line ${i+1}: - ${x[i]??''} | + ${y[i]??''}`).filter(Boolean).join('\n')||'Files are identical'});
+
+/* Encoding and hashes */
+const bytes=s=>new TextEncoder().encode(s), text=b=>new TextDecoder().decode(new Uint8Array(b));
+const code=(n,r,w)=>T(n,n,s=>[...bytes(s)].map(b=>b.toString(r).padStart(w,'0')).join(' '));
+code('hex',16,2);code('binary',2,8);
+T('unhex','Hex to text',s=>text((s.match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16))));
+T('unbinary','Binary to text',s=>text((s.match(/[01]{8}/g)||[]).map(x=>parseInt(x,2))));
+T('base64','Encode Base64',s=>btoa(String.fromCharCode(...bytes(s))));T('unbase64','Decode Base64',s=>text([...atob(s.trim())].map(c=>c.charCodeAt())));
+T('urlencode','Encode URL',encodeURIComponent);T('urldecode','Decode URL',decodeURIComponent);
+T('rot13','ROT13',s=>s.replace(/[a-z]/gi,c=>String.fromCharCode((c<='Z'?90:122)>=(c=c.charCodeAt()+13)?c:c-26)));
+T('htmlescape','Escape HTML',s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]));
+T('htmlunescape','Unescape HTML',s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+const M='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
+T('morse','Text to Morse',s=>[...s.toLowerCase()].map(c=>M[c.charCodeAt()-97]||(c===' '?'/':c)).join(' '));
+for(const n of [1,256,384,512])T('sha'+n,'SHA-'+n+' hash',async s=>[...new Uint8Array(await api(crypto.subtle,'Web Crypto (needs https)').digest('SHA-'+n,bytes(s)))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+
+/* Math */
+const nums=(a,i)=>{const n=(i??a.join(' ')).trim().split(/[\s,]+/).map(Number);return n.some(isNaN)||(i??a.join('')).trim()===''?fail('Numbers required'):n};
+const N=(n,f)=>def(n,n+' NUMBERS',(a,i)=>String(f(nums(a,i))));
+N('add',n=>n.reduce((a,b)=>a+b));N('sub',n=>n.reduce((a,b)=>a-b));N('mul',n=>n.reduce((a,b)=>a*b));N('div',n=>n.reduce((a,b)=>a/b));
+N('sum',n=>n.reduce((a,b)=>a+b));N('avg',n=>n.reduce((a,b)=>a+b)/n.length);N('median',n=>{n.sort((a,b)=>a-b);const m=n.length>>1;return n.length%2?n[m]:(n[m-1]+n[m])/2});
+N('min',n=>Math.min(...n));N('max',n=>Math.max(...n));N('pow',n=>n[0]**n[1]);N('sqrt',n=>Math.sqrt(n[0]));N('round',n=>Math.round(n[0]));
+const int=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e12?x:fail('Use a whole number from 0 to 1e12');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+N('gcd',n=>n.map(int).reduce(gcd));N('lcm',n=>n.map(int).reduce((a,b)=>a*b?a/gcd(a,b)*b:0));
+N('factor',([x])=>{int(x);const r=[];for(let d=2;d*d<=x;d++)while(x%d===0){r.push(d);x/=d}if(x>1)r.push(x);return r.join(' ')});
+N('isprime',([x])=>{int(x);for(let d=2;d*d<=x;d++)if(x%d===0)return false;return x>1});
+N('fact',([x])=>{if(int(x)>1000)fail('Max 1000');let r=1n;for(let i=2n;i<=x;i++)r*=i;return r});
+N('fib',([x])=>{if(int(x)>5000)fail('Max 5000');let a=0n,b=1n;while(x--)[a,b]=[b,a+b];return a});
+def('seq','seq FROM TO',a=>{const [f,t]=nums(a);if(!(t-f<10000))fail('Range too large');return Array.from({length:Math.max(0,t-f+1)},(_,i)=>f+i).join('\n')});
+def('calc','calc 2*(3+4)',a=>{const e=a.join('');if(!/^[\d+\-*/%.()]+$/.test(e))fail('Only numbers and + - * / % ( )');return String(Function('return ('+e+')')())});
+
+/* Converters and generators */
+N('dec2hex',n=>n[0].toString(16));N('dec2bin',n=>n[0].toString(2));
+def('hex2dec','Hex to decimal',a=>String(parseInt(need(a)[0],16)));def('bin2dec','Binary to decimal',a=>String(parseInt(need(a)[0],2)));
+N('roman',([x])=>{if(!(x>0&&x<4000))fail('1 to 3999');let r='';[1000,'M',900,'CM',500,'D',400,'CD',100,'C',90,'XC',50,'L',40,'XL',10,'X',9,'IX',5,'V',4,'IV',1,'I'].forEach((v,i,t)=>{if(i%2)return;while(x>=v){r+=t[i+1];x-=v}});return r});
+N('c2f',n=>n[0]*9/5+32);N('f2c',n=>(n[0]-32)*5/9);
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+def('random','random MAX',a=>String(rnd(+a[0]||100)+1));def('dice','Roll a die',()=>String(rnd(6)+1));def('coin','Flip a coin',()=>rnd(2)?'heads':'tails');
+def('uuid','Random UUID',()=>crypto.randomUUID());
+def('password','password LENGTH',a=>{const s='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%';return Array.from({length:Math.min(+a[0]||16,128)},()=>s[rnd(s.length)]).join('')});
+
+/* Shell */
+const list=f=>Object.entries(C).filter(([n,c])=>!f||(n+c.al).toLowerCase().includes(f.toLowerCase())).map(([n,c])=>n.padEnd(28)+c.al.join(', ').padEnd(16)+c.desc).join('\n');
+def('help','How to use',()=>'commands [filter]  list all '+Object.keys(C).length+'\nman NAME  details\nPipes |, redirects > >>, variables $NAME, separator ;, Tab completes.\nserial-connect  allow a serial/ESP32 port in Chrome or Edge');
+def('commands','List commands',a=>list(a[0]));
+const find=n=>A[n?.toLowerCase()]||fail('Unknown command: '+n);
+def('man','Command details',a=>{const n=find(a[0]);return n+'\n'+C[n].desc+'\nAliases: '+(C[n].al.join(', ')||'none')});
+def('which','Resolve alias',a=>find(a[0]));
+def('history','Command history',()=>hist.join('\n'));
+def('set','set NAME VALUE',a=>{env[need(a)[0]]=a.slice(1).join(' ')});def('unset','Remove variable',a=>{delete env[need(a)[0]]});
+def('date','Current date',()=>new Date().toString());def('whoami','Current user',()=>env.USER);
+def('sleep','sleep SECONDS',a=>new Promise(r=>setTimeout(r,Math.min(+a[0]||0,60)*1000)));
+/* helper, not counted as a cmdlet */
+const serialConnect=async()=>{await api(navigator.serial,'Web Serial').requestPort();return 'Port allowed. Run gcom or gesp.'};
+
+/* Parser */
+function parse(line){const out=[];let w='',q='',on=false;const end=()=>{if(on)out.push({w});w='';on=false};
+for(let i=0;i<line.length;i++){const c=line[i];
+if(q){if(c===q)q='';else if(c==='$'&&q==='"'&&/\w/.test(line[i+1]||'')){const v=line.slice(i+1).match(/^\w+/)[0];w+='\x01'+v+'\x01';i+=v.length}else w+=c}
+else if(c==='"'||c==="'"){q=c;on=true}
+else if(c==='#'&&!on)break;
+else if(/\s/.test(c))end();
+else if('|;>'.includes(c)){end();if(c==='>'&&line[i+1]==='>'){out.push({op:'>>'});i++}else out.push({op:c})}
+else if(c==='$'){const v=line.slice(i+1).match(/^\w+/)?.[0];w+=v?'\x01'+v+'\x01':'$';i+=v?.length||0;on=true}
+else{w+=c;on=true}}
+if(q)fail('Unclosed quote');end();return out}
+function print(t,cls){const d=document.createElement('div');d.textContent=t;if(cls)d.className=cls;$('out').append(d);$('term').scrollTop=1e9}
+const sub=w=>w.replace(/\x01(\w+)\x01/g,(m,v)=>env[v]??'');
+async function exec(line){try{const t=parse(line);let i=0;
+while(i<t.length){let input=null,res;
+while(true){const a=[];while(t[i]&&!t[i].op)a.push(sub(t[i++].w));if(!a.length)break;
+const n=a.shift();res=n==='serial-connect'?await serialConnect():await C[find(n)].f(a,input);
+if(t[i]?.op!=='|')break;input=res??'';i++}
+const op=t[i]?.op;
+if(op==='>'||op==='>>'){const f=sub(t[++i]?.w||'')||fail('Missing file name');put(f,(op==='>>'&&fs[path(f)]?fs[path(f)]+'\n':'')+(res??''));res=null;i++}
+if(res)print(res);if(t[i]?.op===';')i++;else if(t[i])fail('Syntax error')}
+}catch(e){print(e.message,'e')}save();prompt_()}
+function prompt_(){$('ps').textContent=`user@vos:${cwd}$`}
+let pos=hist.length,busy=false;
+async function runLines(lines){if(busy)return;busy=true;for(const l of lines){if(!l.trim()||l.trim().startsWith('#'))continue;print($('ps').textContent+' '+l,'p');hist.push(l);hist=hist.slice(-200);await exec(l)}pos=hist.length;busy=false}
+$('in').onkeydown=e=>{const x=e.target;
+if(e.key==='Enter'&&!busy){const v=x.value;x.value='';runLines([v])}
+else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pos=Math.max(0,Math.min(hist.length,pos+(e.key==='ArrowUp'?-1:1)));x.value=hist[pos]||''}
+else if(e.key==='Tab'){e.preventDefault();const p=x.value.toLowerCase(),m=Object.keys(A).filter(n=>n.startsWith(p));if(m.length===1)x.value=m[0]+' ';else if(m.length)print(m.join('  '))}};
+$('run').onclick=()=>runLines($('ed').value.split('\n'));
+$('list').onclick=()=>runLines(['commands']);
+$('clr').onclick=()=>$('out').textContent='';
+prompt_();print('VOS Online Editor, '+Object.keys(C).length+' commands. Type help to start.','p');
+</script></body></html>
