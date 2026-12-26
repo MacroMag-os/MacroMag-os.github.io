@@ -174,10 +174,13 @@
         <li>Click <strong>Install Offline Package</strong> in the MacroMag Standalone Updater window.</li>
       </ol>
 
-      <p><strong>Option 3 — Direct Terminal Sync (for base 3.0.0 systems):</strong></p>
-      <p><code>python3 -c 'import urllib.request,json,subprocess; u="https://raw."+"githubusercontent.com"+"/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json"; d=json.loads(urllib.request.urlopen(u).read()); [subprocess.run(["sudo","sh","-c",c]) for c in d["commands"]]'</code></p>
+           <p><strong>Option 3 — Legacy ISO One-Line Upgrade (for early 3.0.0 builds without built-in OTA / .mmup support):</strong></p>
+      <p>Run this single command in your Terminal (asks for your password only once, upgrades to 3.1.0, and enables double-click <code>.mmup</code> support):</p>
+      <p><code id="legacyCmd">sudo sh -c 'python3 -c "import urllib.request,json,subprocess; u=\"https://raw.\"+\"githubusercontent.com\"+\"/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json\"; d=json.loads(urllib.request.urlopen(u).read()); [subprocess.run([\"sh\",\"-c\",c]) for c in d[\"commands\"]]; print(\"UPDATED TO:\", d[\"version\"])"'</code></p>
+      <button class="btn" id="copyBtn" onclick="copyLegacyCmd()">Copy Terminal Command</button>
     </div>
   </main>
+
 
   <footer>
     &copy; 2026 MacroMag OS Project — Created by Adrian Morawski
@@ -204,7 +207,17 @@
           btn.textContent = "Download Error — Try Again";
         });
     }
+
+    function copyLegacyCmd() {
+      var text = document.getElementById("legacyCmd").textContent;
+      var btn = document.getElementById("copyBtn");
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = "Copied!";
+        setTimeout(function() { btn.textContent = "Copy Terminal Command"; }, 2000);
+      });
+    }
   </script>
+
 
 </body>
 </html>
