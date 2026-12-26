@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MacroMag OS — Official Updates</title>
+  <title>MacroMag OS — Official Updates &amp; Changelog</title>
   <style>
     body {
       background-color: #ffffff;
       color: #000000;
       font-family: monospace, sans-serif;
-      max-width: 760px;
+      max-width: 820px;
       margin: 40px auto;
       padding: 0 20px;
       line-height: 1.6;
     }
     header {
       border-bottom: 2px solid #000000;
-      padding-bottom: 12px;
-      margin-bottom: 24px;
+      padding-bottom: 14px;
+      margin-bottom: 28px;
     }
     h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 26px;
     }
     .subtitle {
       font-size: 14px;
@@ -29,28 +29,37 @@
     }
     .release-box {
       border: 2px solid #000000;
-      padding: 20px;
-      margin-bottom: 24px;
+      padding: 22px;
+      margin-bottom: 28px;
     }
     .release-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
       border-bottom: 1px solid #000000;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
     }
     .version-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: bold;
     }
     .arch-tag {
       font-size: 13px;
       border: 1px solid #000000;
-      padding: 2px 6px;
+      padding: 2px 8px;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 18px 0 8px 0;
+      text-transform: uppercase;
+      border-bottom: 1px dashed #000000;
+      padding-bottom: 4px;
     }
     ul {
-      margin: 10px 0 18px 20px;
+      margin: 8px 0 16px 20px;
       padding: 0;
     }
     li {
@@ -61,24 +70,26 @@
       background-color: #000000;
       color: #ffffff;
       text-decoration: none;
-      padding: 10px 18px;
+      padding: 11px 20px;
       font-weight: bold;
       border: 2px solid #000000;
       cursor: pointer;
+      margin-top: 8px;
     }
     .btn:hover {
       background-color: #ffffff;
       color: #000000;
     }
     .instructions {
-      border-top: 1px solid #000000;
-      padding-top: 16px;
+      border-top: 2px solid #000000;
+      padding-top: 18px;
       font-size: 14px;
     }
     code {
       border: 1px solid #000000;
-      padding: 2px 5px;
+      padding: 2px 6px;
       font-size: 13px;
+      word-break: break-all;
     }
     footer {
       margin-top: 40px;
@@ -91,44 +102,85 @@
 <body>
 
   <header>
-    <h1>MacroMag OS — System Updates</h1>
-    <div class="subtitle">Official Standalone Offline Update Packages (.mmup) &amp; OTA Repository</div>
+    <h1>MacroMag OS — Official Updates &amp; Release Notes</h1>
+    <div class="subtitle">Cumulative OTA Releases &amp; Standalone Offline Update Packages (.mmup)</div>
   </header>
 
   <main>
     <div class="release-box">
       <div class="release-header">
-        <span class="version-title">Version 3.0.2 — Daily Essentials &amp; MacroSearch Pack</span>
+        <span class="version-title">MacroMag OS 3.1.0 — Complete Cumulative Release</span>
         <span class="arch-tag">x86_64 PC / ARM64 Raspberry Pi</span>
       </div>
 
-      <p><strong>Changelog:</strong></p>
+      <p>
+        Version <strong>3.1.0</strong> is a full cumulative release for both desktop PCs and Raspberry Pi boards.
+        Installing this package brings any base 3.0.x installation completely up to date with all system tools,
+        hardware optimizations, and desktop applications.
+      </p>
+
+      <h2>1. Core Performance, Memory &amp; Storage</h2>
       <ul>
-        <li>Added Windows drive support (NTFS / exFAT) and archive extraction (.7z, .zip, .tar).</li>
-        <li>Added Windows network shares browsing (SMB) and CUPS printing manager.</li>
-        <li>Installed full multimedia codecs (FFmpeg &amp; GStreamer).</li>
-        <li>Enabled UFW firewall with safe desktop defaults.</li>
-        <li>Added MacroSearch Desktop Application with Purple Globe icon.</li>
-        <li>Enabled double-click installation for standalone <code>.mmup</code> update packages.</li>
+        <li><strong>Compressed RAM (zram):</strong> Enabled real-time zstd memory compression for smoother multitasking on low-RAM hardware and single-board computers.</li>
+        <li><strong>Anti-Freeze Memory Guard (earlyoom):</strong> Automatically prevents system lockups under heavy browser or application memory pressure.</li>
+        <li><strong>Automatic SD Card Expansion:</strong> Automatically resizes the root partition on Raspberry Pi microSD cards to utilize 100% of available storage capacity.</li>
+        <li><strong>Scheduled Storage Maintenance:</strong> Weekly automatic TRIM optimization (fstrim) for SSDs, NVMe drives, and SD cards, plus one-click <strong>MacroMag Disk Cleanup</strong>.</li>
+        <li><strong>Laptop Power Management (TLP):</strong> Automatic battery optimization and dynamic CPU frequency scaling.</li>
       </ul>
 
-      <button class="btn" id="dlBtn" onclick="downloadUpdate()">Download MacroMag-OS-3.0.2.mmup</button>
+      <h2>2. Recovery Environment &amp; System Protection</h2>
+      <ul>
+        <li><strong>MacroMag Recovery Environment:</strong> Full graphical recovery interface triggered automatically after an unexpected power loss or launched manually from the System menu.</li>
+        <li><strong>System Snapshots &amp; Restore:</strong> Create full configuration snapshots and restore previous system states with a single click, backed by weekly automated user file backups.</li>
+        <li><strong>Automatic Startup Repair:</strong> Built-in diagnostic routine that verifies system packages and restarts core background services.</li>
+        <li><strong>Device &amp; USB Boot Selector:</strong> Direct reboot into connected USB installation media or UEFI firmware boot entries.</li>
+        <li><strong>UFW Firewall &amp; System Log Viewer:</strong> Pre-configured incoming network firewall and graphical kernel/system log inspector.</li>
+      </ul>
+
+      <h2>3. Desktop Experience, Personalization &amp; Applications</h2>
+      <ul>
+        <li><strong>MacroMag Software Updater &amp; .mmup Engine:</strong> Native graphical update manager supporting both online OTA manifests and double-click standalone offline update packages (<code>.mmup</code>).</li>
+        <li><strong>MacroSearch Desktop Application:</strong> Dedicated desktop launcher and menu entry for MacroSearch Web &amp; MacroAI.</li>
+        <li><strong>30 System Accent Colors:</strong> Built-in theme personalization utility allowing instant switching between 30 system-wide accent colors while preserving the clean desktop layout.</li>
+        <li><strong>MacroMag Quick Control Center:</strong> Centralized panel for Night Light eye-comfort display filtering, CPU power profiles (Performance, Balanced, Power Saver), and instant RAM cache clearing.</li>
+        <li><strong>USB &amp; SD Image Writer:</strong> Native graphical tool for flashing <code>.iso</code> and <code>.img.xz</code> disk images directly to removable drives.</li>
+        <li><strong>Window Tiling &amp; Keyboard Switcher:</strong> Edge-drag window snapping, multi-layout keyboard switching, and hardware media volume controls.</li>
+      </ul>
+
+      <h2>4. Connectivity, Multimedia &amp; Hardware Support</h2>
+      <ul>
+        <li><strong>Wireless &amp; Bluetooth OBEX:</strong> Full wireless network manager tray integration, Wi-Fi QR code sharing, and Bluetooth file send/receive support.</li>
+        <li><strong>File Systems &amp; Archives:</strong> Native read/write support for NTFS and exFAT drives, Windows SMB network shares, CUPS printing, and integrated archive extraction (<code>.7z</code>, <code>.zip</code>, <code>.tar</code>).</li>
+        <li><strong>Multimedia &amp; Browser Tuning:</strong> Complete FFmpeg and GStreamer codec suite alongside low-overhead Chromium performance flags.</li>
+        <li><strong>ESP32-S3 System &amp; FreeRTOS Screen:</strong> Dedicated hardware and FreeRTOS boot telemetry viewer integrated into MacroMag MCU &amp; SBC Control Center, plus accurate ARM Cortex CPU and board GPU detection in System Info Manager.</li>
+        <li><strong>Isolated Dev Sandbox:</strong> One-click containerized development shell launcher in the Development menu.</li>
+      </ul>
+
+      <button class="btn" id="dlBtn" onclick="downloadUpdate()">Download MacroMag-OS-3.1.0.mmup</button>
     </div>
 
     <div class="instructions">
-      <p><strong>How to install standalone update (.mmup):</strong></p>
+      <p><strong>Option 1 — Install via Built-in Software Updater (Recommended):</strong></p>
       <ol>
-        <li>Download the <code>MacroMag-OS-3.0.2.mmup</code> file above.</li>
-        <li>Open your file manager (Downloads) and double-click the downloaded file.</li>
+        <li>Open <strong>System &rarr; Software Updater</strong> from your desktop menu.</li>
+        <li>Click <strong>Install Update Now</strong> when MacroMag OS 3.1.0 appears.</li>
+        <li>Reboot your computer or Raspberry Pi once installation finishes.</li>
+      </ol>
+
+      <p><strong>Option 2 — Install Standalone Offline Package (.mmup):</strong></p>
+      <ol>
+        <li>Download <code>MacroMag-OS-3.1.0.mmup</code> using the button above.</li>
+        <li>Open your file manager and double-click the downloaded <code>.mmup</code> file.</li>
         <li>Click <strong>Install Offline Package</strong> in the MacroMag Standalone Updater window.</li>
       </ol>
-      <p><strong>Alternative terminal OTA sync (for base 3.0.0 systems):</strong></p>
+
+      <p><strong>Option 3 — Direct Terminal Sync (for base 3.0.0 systems):</strong></p>
       <p><code>python3 -c 'import urllib.request,json,subprocess; u="https://raw."+"githubusercontent.com"+"/MacroMag-os/MacroMag-os/feat/desktop/updates/manifest.json"; d=json.loads(urllib.request.urlopen(u).read()); [subprocess.run(["sudo","sh","-c",c]) for c in d["commands"]]'</code></p>
     </div>
   </main>
 
   <footer>
-    &copy; 2026 MacroMag OS Project — Adrian Morawski
+    &copy; 2026 MacroMag OS Project — Created by Adrian Morawski
   </footer>
 
   <script>
@@ -142,11 +194,11 @@
           var blob = new Blob([text], { type: "application/x-macromag-update" });
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
-          a.download = "MacroMag-OS-3.0.2.mmup";
+          a.download = "MacroMag-OS-3.1.0.mmup";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          btn.textContent = "Download MacroMag-OS-3.0.2.mmup";
+          btn.textContent = "Download MacroMag-OS-3.1.0.mmup";
         })
         .catch(function() {
           btn.textContent = "Download Error — Try Again";
@@ -156,3 +208,4 @@
 
 </body>
 </html>
+
