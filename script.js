@@ -71,6 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <li><a href="/contact.html">Contact</a></li>
         <li><a href="/help.html">Help</a></li>
          <li><a href="/update.html">System Updates</a></li>
+          <li><a href="/new.html">Documentation</a></li>
       </ul>
     </div>
   `;
