@@ -34,6 +34,7 @@
 - [MacroMag Foundation – Official Issuer Directory](https://macromag.org/info.html): Technical article and documentation for MacroMag OS.
 - [Magisk](https://macromag.org/magisk.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS — README](https://macromag.org/main.html): Technical article and documentation for MacroMag OS.
+- [MacroMag OS — Technical Documentation &amp; Lifecycle](https://macromag.org/new.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS Version 2.5v Released - MacroMag OS](https://macromag.org/news/version-2-5v.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS Version 3.0v with xfce interface Released - MacroMag OS](https://macromag.org/news/version-3.0-with-xfce.html): Technical article and documentation for MacroMag OS.
 - [OSHELL](https://macromag.org/oshell.html): Technical article and documentation for MacroMag OS.
