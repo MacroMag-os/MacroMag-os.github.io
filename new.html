@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroMag OS — Technical Documentation &amp; Lifecycle</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; line-height: 1.55; max-width: 920px; margin: 0 auto; padding: 28px 18px; }
+    h1, h2 { color: #f8fafc; border-bottom: 1px solid #26334d; padding-bottom: 5px; margin-top: 28px; }
+    h1 { font-size: 1.75rem; margin-top: 0; }
+    h2 { font-size: 1.25rem; }
+    code, pre { background: #131c31; border: 1px solid #26334d; border-radius: 4px; font-family: monospace; font-size: 0.86rem; }
+    code { padding: 2px 5px; color: #38bdf8; }
+    pre { padding: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+    th, td { border: 1px solid #26334d; padding: 8px 10px; text-align: left; }
+    th { background: #131c31; color: #f8fafc; }
+    .meta { color: #94a3b8; font-size: 0.84rem; margin-bottom: 20px; }
+    a { color: #38bdf8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>MacroMag OS — Technical Specification &amp; Lifecycle</h1>
+  <div class="meta">Version: 3.3.5 | Architectures: x86_64, aarch64 | Base: Linux 6.6 LTS + musl + OpenRC | License: Open Source</div>
+
+  <h2>1. Core Architecture</h2>
+  <table>
+    <tr><th>Subsystem</th><th>Implementation</th><th>Technical Details</th></tr>
+    <tr><td><strong>Init &amp; Libc</strong></td><td><code>OpenRC</code> + <code>musl</code></td><td>No <code>systemd</code>. Parallel service supervision with minimal RAM footprint.</td></tr>
+    <tr><td><strong>Native Stack</strong></td><td>C, Rust, Python 3</td><td><code>VOS</code> shell &amp; core CLI in C/Rust; system management GUIs in GTK 3.</td></tr>
+    <tr><td><strong>Packages &amp; OTA</strong></td><td><code>APK</code> + <code>MUR</code> + <code>.mmup</code></td><td>Binary <code>apk</code> packages, <code>MUR</code> user repository, live JSON OTA, offline <code>.mmup</code> deltas.</td></tr>
+    <tr><td><strong>Isolation Layer</strong></td><td><code>doas</code> + <code>XDG_CONFIG_DIRS</code></td><td><code>macromag-admin</code> (OpenBSD <code>doas</code>) &amp; <code>/etc/xdg/macromag-xfce</code> survive upstream updates.</td></tr>
+  </table>
+
+  <h2>2. Niche &amp; Comparison</h2>
+  <p>Built for <strong>embedded/IoT engineers</strong> (ESP32-S3/RTOS), <strong>low-RAM hardware</strong>, <strong>air-gapped systems</strong> (<code>.mmup</code>), and cross-environment workflows (<strong>Windows WSL</strong> &amp; <strong>Android Termux</strong>).</p>
+  <table>
+    <tr><th>Metric</th><th>MacroMag OS 3.3.5</th><th>Ubuntu 24.04</th><th>Debian 12</th><th>Alpine 3.20</th><th>Fedora</th></tr>
+    <tr><td><strong>Init / Libc</strong></td><td>OpenRC / musl</td><td>systemd / glibc</td><td>systemd / glibc</td><td>OpenRC / musl</td><td>systemd / glibc</td></tr>
+    <tr><td><strong>Idle Desktop RAM</strong></td><td>~400–750 MB</td><td>~1.8–2.4 GB</td><td>~1.1–1.5 GB</td><td>~350–500 MB</td><td>~2.0–2.8 GB</td></tr>
+    <tr><td><strong>Offline Delta Packs</strong></td><td>Native (<code>.mmup</code>)</td><td>Manual</td><td>Manual</td><td>APK cache</td><td>OSTree</td></tr>
+    <tr><td><strong>Built-in MCU Tools</strong></td><td>Yes (UART/RTOS)</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+  </table>
+
+  <h2>3. Support &amp; Update Lifecycle Policy</h2>
+  <ul>
+    <li><strong>Base Releases (<code>3.x</code>):</strong> Reproducible CI images supported for a minimum of <strong>18 months</strong>.</li>
+    <li><strong>Incremental OTA (<code>3.3.x</code>):</strong> Non-destructive updates via HTTPS manifests and air-gapped <code>.mmup</code> packages without reinstalling the OS.</li>
+    <li><strong>Crash Recovery:</strong> Pre-desktop isolated <code>Recovery Environment</code> triggers automatically on hard reset with startup repair and atomic configuration snapshots.</li>
+  </ul>
+
+  <h2>4. Complete Feature List</h2>
+  <ul>
+    <li><strong>Core &amp; Legacy:</strong> <code>VOS Shell v1.2</code> (300+ commands) + GNU <code>Bash</code>, <code>MUR</code> package manager, <code>Performance Monitor</code>, <code>USB Disk Validator</code>, <code>MCU Control Center</code>, <code>ESP32-S3 RTOS Screen</code>, <code>MacroSearch</code>.</li>
+    <li><strong>New in 3.x–3.3.5:</strong> Live OTA &amp; <code>.mmup</code> Updater, Pre-Desktop Recovery &amp; Snapshots, <code>System Info &amp; Device Manager</code> (with driver installer), <code>GPO Policy Editor</code>, <code>5-Language Switcher</code> (EN/PL/DE/ES/FR), <code>Dev Sandbox</code> (Distrobox), <code>Quick Control Center</code>, <code>Image Writer</code>, <code>Log Viewer</code>, <code>Disk Cleanup</code>, <code>Wi-Fi QR</code>, <code>CUPS</code>, <code>Bluetooth OBEX</code>, <code>Geany IDE</code>, <code>zram</code> + <code>earlyoom</code> + <code>TLP</code>.</li>
+  </ul>
+
+  <h2>5. Official Release Artifacts</h2>
+  <pre>MacroMag-Desktop-x86_64.iso     # PC / Laptop / VM UEFI &amp; BIOS image
+MacroMag-Desktop-aarch64.iso    # ARM64 UEFI workstation &amp; server image
+MacroMag-raspberry.img.xz       # Raspberry Pi SD card image (auto-resizes)
+MacroMag-OS-x86_64.wsl          # Windows 10/11 WSL single-click package
+macromag-rootfs-aarch64.tar.xz  # Android Termux proot-distro rootfs</pre>
+
+  <p><a href="index.html">&larr; Home</a> | <a href="update.html">OTA &amp; .mmup Downloads</a></p>
+</body>
+</html>
