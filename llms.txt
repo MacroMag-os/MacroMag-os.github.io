@@ -38,6 +38,7 @@
 - [MacroMag OS Version 2.5v Released - MacroMag OS](https://macromag.org/news/version-2-5v.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS Version 3.0v with xfce interface Released - MacroMag OS](https://macromag.org/news/version-3.0-with-xfce.html): Technical article and documentation for MacroMag OS.
 - [OSHELL](https://macromag.org/oshell.html): Technical article and documentation for MacroMag OS.
+- [AK-2X26W-N-V02(1) – Dokumentacja techniczna PCB (Open Hardware / Commons)](https://macromag.org/pcb.html): Technical article and documentation for MacroMag OS.
 - [raspberrymacromagos.html](https://macromag.org/raspberrymacromagos.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS - Search & Admin Demo](https://macromag.org/search-demo.html): Technical article and documentation for MacroMag OS.
 - [MacroMag OS — Official Updates &amp; Changelog](https://macromag.org/update.html): Technical article and documentation for MacroMag OS.
