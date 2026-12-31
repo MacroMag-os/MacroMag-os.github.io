@@ -26,6 +26,7 @@
 - [&lt;\&gt; Bash Online Editor](https://macromag.org/bash.html): Technical article and documentation for MacroMag OS.
 - [bigchange.html](https://macromag.org/bigchange.html): Technical article and documentation for MacroMag OS.
 - [documentation](https://macromag.org/bio.html): Technical article and documentation for MacroMag OS.
+- [cIDE Editor C/C++ Download](https://macromag.org/cide.html): Technical article and documentation for MacroMag OS.
 - [ESP32 Mods](https://macromag.org/esp.html): Technical article and documentation for MacroMag OS.
 - [404 Error - Page Not Found](https://macromag.org/get.html): Technical article and documentation for MacroMag OS.
 - [Guide Of MacroMag OS](https://macromag.org/guide.html): Technical article and documentation for MacroMag OS.
